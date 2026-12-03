@@ -6,6 +6,7 @@
    ══════════════════════════════════════════════════════════ */
 import { useEffect, useRef, useState } from 'react';
 import Page from '../../components/Page.jsx';
+import { CSS } from '../../lib/css.js';
 import Nav from '../../components/Nav.jsx';
 import * as db from '../../lib/db.js';
 import { getLastPage, logout } from '../../lib/core.js';
@@ -102,7 +103,7 @@ export default function Login() {
   }
 
   return (
-    <Page title="Sign in · Skill Cloud Academy" css={['/assets/css/styles.css?v=20261022']}>
+    <Page title="Sign in · Skill Cloud Academy" css={[CSS.styles]}>
       <Nav minimal />
       <div className="auth-wrap">
         <div className="auth-card">

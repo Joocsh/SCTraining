@@ -8,3 +8,11 @@
 /              public
 /index.html    public
 /login.html    public
+/paths.html    user
+# old addresses that send the visitor on (src/redirects.js)
+/account.html                   user
+/admin.html                     staff
+/coach.html                     staff
+/marketing.html                 user
+/va.html                        user
+/roles/operations-manager.html  user

@@ -8,9 +8,11 @@ import { lazy } from 'react';
 
 const Home = lazy(() => import('./pages/public/Home.jsx'));
 const Login = lazy(() => import('./pages/public/Login.jsx'));
+const Paths = lazy(() => import('./pages/user/Paths.jsx'));
 
 export const COMPONENTS = {
   '/': Home,
   '/index.html': Home,
-  '/login.html': Login
+  '/login.html': Login,
+  '/paths.html': Paths
 };

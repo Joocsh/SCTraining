@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Page from '../../components/Page.jsx';
+import { CSS } from '../../lib/css.js';
 import Nav from '../../components/Nav.jsx';
 import Footer from '../../components/Footer.jsx';
 import A from '../../components/A.jsx';
@@ -174,7 +175,7 @@ export default function Home() {
   return (
     <Page title="Skill Cloud Academy: Real-World Practice for New Associates"
       description="You finished Classroom training. Now practice real scenarios before your first live day."
-      css={['/assets/css/styles.css?v=20261022', '/assets/css/home.css?v=20261023b']} bodyClass="h-body">
+      css={[CSS.styles, CSS.home]} bodyClass="h-body">
       <>
         <Nav links={[['index.html', 'Home'], ['ai.html', 'Introduction'], ['paths.html', 'Paths'], ['#simulations', 'Simulations'], ['#test-drive', 'Test Drive']]}
           pill={['#simulations', 'Start Practicing']} />
@@ -318,7 +319,7 @@ export default function Home() {
           <A className="hb cyan rv" href="login.html?next=index.html">Sign in to start &rarr;</A>
         </section>
 
-        <Footer full />
+        <Footer full home="" />
 
         {toast ? (
           <div role="status" style={{ position: 'fixed', left: '50%', top: 84, transform: 'translateX(-50%)', zIndex: 300, background: '#0a2647', color: '#fff', borderRadius: 12, padding: '12px 18px', fontWeight: 700, fontSize: 14, maxWidth: '92vw', boxShadow: '0 12px 30px rgba(10,38,71,.25)' }}>

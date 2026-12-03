@@ -6,14 +6,17 @@
    by someone else to choose their own first.
    ══════════════════════════════════════════════════════════ */
 import { Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { SessionProvider, useSession } from './lib/session.jsx';
 import { PAGES } from './lib/pages.js';
 import { COMPONENTS } from './routes.jsx';
+import { REDIRECTS } from './redirects.js';
+import { isReactPage } from './lib/pages.js';
 import { currentUser, isStaff, loginUrl, pagePath, setLastPage } from './lib/core.js';
 
-/* requireAuth: no session → sign in; staff pages → profile for everyone else */
-function Guard({ access, children }) {
+/* requireAuth: no session → sign in; staff pages → profile for everyone else.
+   remember: record it as the last page (the old redirect pages did not). */
+function Guard({ access, remember = true, children }) {
   const loc = useLocation();
   const u = currentUser();
   const path = pagePath(loc.pathname);
@@ -21,8 +24,8 @@ function Guard({ access, children }) {
   useEffect(() => {
     if (!u) { if (access !== 'public') window.location.replace(loginUrl(path)); return; }
     if (access === 'staff' && !isStaff(u)) { window.location.replace('/profile.html'); return; }
-    if (access !== 'public') setLastPage(u.id, path);
-  }, [access, path]);   // eslint-disable-line react-hooks/exhaustive-deps
+    if (access !== 'public' && remember) setLastPage(u.id, path);
+  }, [access, path, remember]);   // eslint-disable-line react-hooks/exhaustive-deps
   return blocked ? null : children;
 }
 
@@ -49,6 +52,9 @@ export default function App() {
               const C = COMPONENTS[p.path];
               return <Route key={p.path} path={p.path} element={<Guard access={p.access}><C /></Guard>} />;
             })}
+            {PAGES.filter((p) => REDIRECTS[p.path]).map((p) => (
+              <Route key={p.path} path={p.path} element={<Guard access={p.access} remember={false}><Redirect {...REDIRECTS[p.path]} /></Guard>} />
+            ))}
             {/* a page not in React yet: load the plain page from the server */}
             <Route path="*" element={<Leave />} />
           </Routes>
@@ -56,6 +62,19 @@ export default function App() {
       </SessionProvider>
     </BrowserRouter>
   );
+}
+
+/* an old address: go on to where it points, without a history entry */
+function Redirect({ title, to }) {
+  const loc = useLocation();
+  const nav = useNavigate();
+  useEffect(() => {
+    document.title = title;
+    const target = to(loc);
+    if (isReactPage(target)) nav('/' + target, { replace: true });
+    else window.location.replace('/' + target);
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
 }
 
 /* The server answered this address with the app, so there is no plain page

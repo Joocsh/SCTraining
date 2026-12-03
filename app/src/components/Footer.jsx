@@ -10,7 +10,8 @@ function Bottom() {
   );
 }
 
-export default function Footer({ full = false }) {
+/* home: where the Simulations and Test drives sections are ('' on the Home itself) */
+export default function Footer({ full = false, home = 'index.html' }) {
   if (!full) return <footer className="h-foot"><div className="inner"><Bottom /></div></footer>;
   return (
     <footer className="h-foot">
@@ -27,8 +28,8 @@ export default function Footer({ full = false }) {
           </div>
           <div>
             <h4>Practice</h4>
-            <a className="fl" href="#simulations">Simulations</a>
-            <a className="fl" href="#test-drive">Test drives</a>
+            <A className="fl" href={home + '#simulations'}>Simulations</A>
+            <A className="fl" href={home + '#test-drive'}>Test drives</A>
             <A className="fl" href="profile.html">My profile</A>
           </div>
           <div>
