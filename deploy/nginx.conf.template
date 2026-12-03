@@ -48,6 +48,7 @@ server {
     if ($cookie_sc_at = "") { return 401; }
     proxy_pass http://kong:8000/rest/v1/rpc/sc_require_user;
     proxy_method GET;
+    proxy_http_version 1.1;     # the gateway refuses HTTP/1.0 (426)
     proxy_pass_request_body off;
     proxy_set_header Content-Length "";
     proxy_set_header apikey "__ANON__";
@@ -59,6 +60,7 @@ server {
     if ($cookie_sc_at = "") { return 401; }
     proxy_pass http://kong:8000/rest/v1/rpc/sc_require_staff;
     proxy_method GET;
+    proxy_http_version 1.1;     # the gateway refuses HTTP/1.0 (426)
     proxy_pass_request_body off;
     proxy_set_header Content-Length "";
     proxy_set_header apikey "__ANON__";
