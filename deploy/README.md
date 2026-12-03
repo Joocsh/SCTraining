@@ -5,7 +5,7 @@ The academy runs on our own server (Debian 12 + Docker, managed with 1Panel) as 
 | Piece | What it is | Port on the host |
 |---|---|---|
 | `skillcloud-web` | nginx serving the site **and** proxying the API on the same origin | **8090** (the only one to publish) |
-| Supabase (self-hosted) | Postgres, Auth, REST, Realtime, Storage, Edge Functions | Kong 8000 (Studio, internal only), pooler 5432/6543 (internal only) |
+| Supabase (self-hosted) | Postgres, Auth, REST, Realtime, Storage, Edge Functions | gateway 8000 (Studio, internal only), pooler 5432/6543 (internal only) |
 
 Everything lives in `/opt/skillcloud` (`site/`, `supabase/`, `web/`, `backup/`). Secrets are generated on the server in `/opt/skillcloud/supabase/.env` (root only) and are never committed.
 

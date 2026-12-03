@@ -77,8 +77,10 @@ else
 fi
 chmod 600 .env
 [ -n "$PUBLIC_URL" ] || PUBLIC_URL="http://$LAN_IP:$WEB_PORT"
-setv KONG_HTTP_PORT 8000
-setv KONG_HTTPS_PORT 8444            # 8443 is taken by 1Panel's OpenResty
+setv API_GW_HTTP_PORT 8000          # gateway (Envoy, alias "kong"); Studio lives behind it
+setv KONG_HTTPS_PORT 8444            # only if the Kong override is ever used; 8443 is OpenResty's
+setv COMPOSE_FILE docker-compose.yml:docker-compose.skillcloud.yml
+grep -q '^REALTIME_DB_ENC_KEY=supabaserealtime$' .env && setv REALTIME_DB_ENC_KEY "$(rnd 8)"
 setv DISABLE_SIGNUP true             # accounts are created by admins and coaches only
 setv ENABLE_EMAIL_SIGNUP true
 setv ENABLE_EMAIL_AUTOCONFIRM true
@@ -90,7 +92,7 @@ setv SUPABASE_PUBLIC_URL "$PUBLIC_URL"
 setv ADDITIONAL_REDIRECT_URLS "$PUBLIC_URL/**"
 
 # Values still holding the sample placeholders (names only, never values).
-left=$(grep -E '^[A-Z_]+=.*(your-|your_|this_password|super-secret)' .env | cut -d= -f1 || true)
+left=$(grep -E '^[A-Z_]+=.*(your-|your_|this_password|super-secret)' .env | cut -d= -f1 | grep -v -E '^(PROXY_DOMAIN|CERTBOT_EMAIL|SMTP_ADMIN_EMAIL)$' || true)
 [ -z "$left" ] || { echo "   check these .env entries, they still hold sample values:"; echo "$left" | sed 's/^/     /'; }
 
 say "4/6 Edge functions and web server"
@@ -109,7 +111,7 @@ server {
 
   # API on the same origin as the site
   location ~ ^/(auth|rest|functions|storage|realtime|graphql|pg)/v1/ {
-    proxy_pass http://kong:8000;
+    proxy_pass http://kong:8000;   # api-gw answers to the kong alias
     proxy_http_version 1.1;
     proxy_set_header Upgrade \$http_upgrade;
     proxy_set_header Connection \$connection_upgrade;
@@ -151,12 +153,13 @@ services:
       - $BASE/site:/site:ro
       - $BASE/web/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
-      - kong
+      - api-gw
 YAML
 cat > "$BASE/compose.sh" <<'SH'
 #!/usr/bin/env bash
 # docker compose for the whole SkillCloud stack: ./compose.sh ps | logs -f auth | restart functions ...
-cd /opt/skillcloud/supabase && exec docker compose -f docker-compose.yml -f docker-compose.skillcloud.yml "$@"
+# (COMPOSE_FILE in supabase/.env already layers docker-compose.skillcloud.yml on top)
+cd /opt/skillcloud/supabase && exec docker compose "$@"
 SH
 chmod +x "$BASE/compose.sh"
 
