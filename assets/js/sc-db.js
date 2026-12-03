@@ -15,8 +15,12 @@
    ══════════════════════════════════════════════════════════ */
 (function (window) {
   'use strict';
-  var URL = 'https://eagpqzqgzzfmmdbyeoau.supabase.co';
-  var KEY = 'sb_publishable_XrVLXVGLzctsilHZiNSH3w_ewNBxkkI';   /* publishable: safe in the browser, RLS protects the data */
+  /* On our own server the web server injects window.SC_BACKEND = { key } into
+     every page, and the API answers on the same origin (/auth/v1, /rest/v1,
+     /functions/v1). Anywhere else (Vercel, local) the cloud project is used. */
+  var SELF = window.SC_BACKEND || null;
+  var URL = SELF ? (SELF.url || window.location.origin) : 'https://eagpqzqgzzfmmdbyeoau.supabase.co';
+  var KEY = SELF ? SELF.key : 'sb_publishable_XrVLXVGLzctsilHZiNSH3w_ewNBxkkI';   /* public keys: safe in the browser, RLS protects the data */
   var TOKEN = 'sb-eagpqzqgzzfmmdbyeoau-auth-token';
 
   /* local store key of each course (the same keys the pages use) */
