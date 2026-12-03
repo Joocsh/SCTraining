@@ -35,7 +35,6 @@ server {
   # Every page talks to this server's API (sc-db.js reads window.SC_BACKEND)
   sub_filter '<head>' '<head><script>window.SC_BACKEND={key:"__ANON__"};</script>';
   sub_filter_once on;
-  sub_filter_types text/html;
 
   error_page 401 = @signin;
   error_page 403 = @nostaff;
@@ -45,6 +44,7 @@ server {
   # ── session checks (internal subrequests) ──
   location = /_gate/user {
     internal;
+    error_page 418 = @signin;   # replaces the server-level 401/403 handlers: the gate must answer 401/403 as is
     if ($cookie_sc_at = "") { return 401; }
     proxy_pass http://kong:8000/rest/v1/rpc/sc_require_user;
     proxy_method GET;
@@ -55,6 +55,7 @@ server {
   }
   location = /_gate/staff {
     internal;
+    error_page 418 = @signin;   # replaces the server-level 401/403 handlers: the gate must answer 401/403 as is
     if ($cookie_sc_at = "") { return 401; }
     proxy_pass http://kong:8000/rest/v1/rpc/sc_require_staff;
     proxy_method GET;
