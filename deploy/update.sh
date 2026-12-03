@@ -7,6 +7,7 @@ git -C "$BASE/site" pull --ff-only
 for f in "$BASE"/site/supabase/functions/*/; do
   name=$(basename "$f"); rm -rf "$BASE/supabase/volumes/functions/$name"; cp -r "$f" "$BASE/supabase/volumes/functions/$name"
 done
-"$BASE/compose.sh" restart functions web >/dev/null
+"$BASE/compose.sh" restart functions >/dev/null
 bash "$BASE/site/deploy/migrate.sh"
+bash "$BASE/site/deploy/web-conf.sh"
 echo "Updated to $(git -C "$BASE/site" log -1 --format='%h %s')"

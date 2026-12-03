@@ -56,6 +56,8 @@
 (function(){
   var params = new URLSearchParams(location.search);
   var next = params.get('next');
+  /* only pages of this site: a path like /va/asana.html or va/asana.html, never another domain */
+  if(next && (!/^\/?[\w\-.\/%]+(\?[\w\-=&%.]*)?$/.test(next) || /^\/\//.test(next) || /login\.html/.test(next))) next = null;
   var mode = 'signin';
   var $ = function(id){ return document.getElementById(id); };
 

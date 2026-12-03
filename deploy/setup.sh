@@ -13,7 +13,7 @@
 #   web/        nginx config for the "web" container
 #
 # One public port (WEB_PORT, default 8090) serves the site AND the API on the
-# same origin: /auth/v1, /rest/v1, /functions/v1, /storage/v1, /realtime/v1
+# same origin (pages need a signed-in session, see deploy/nginx.conf.template): /auth/v1, /rest/v1, /functions/v1, /storage/v1, /realtime/v1
 # are proxied to Kong. Nothing secret is printed: the generated keys live in
 # /opt/skillcloud/supabase/.env (root only).
 # ══════════════════════════════════════════════════════════
@@ -99,48 +99,7 @@ say "4/6 Edge functions and web server"
 for f in "$BASE"/site/supabase/functions/*/; do
   name=$(basename "$f"); rm -rf "volumes/functions/$name"; cp -r "$f" "volumes/functions/$name"
 done
-ANON=$(grep '^ANON_KEY=' .env | cut -d= -f2-)
-cat > "$BASE/web/default.conf" <<NGINX
-map \$http_upgrade \$connection_upgrade { default upgrade; '' close; }
-server {
-  listen 80;
-  server_name _;
-  root /site;
-  index index.html;
-  client_max_body_size 50m;
-
-  # API on the same origin as the site
-  location ~ ^/(auth|rest|functions|storage|realtime|graphql|pg)/v1/ {
-    proxy_pass http://kong:8000;   # api-gw answers to the kong alias
-    proxy_http_version 1.1;
-    proxy_set_header Upgrade \$http_upgrade;
-    proxy_set_header Connection \$connection_upgrade;
-    proxy_set_header Host \$host;
-    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto \$scheme;
-    proxy_read_timeout 3600s;
-  }
-
-  # Never serve repository internals
-  location ~ /\.(git|github) { deny all; }
-  location ^~ /deploy/ { deny all; }
-  location ^~ /supabase/ { deny all; }
-
-  location / {
-    try_files \$uri \$uri/ \$uri.html =404;
-    # Point every page at this server's API (sc-db.js reads window.SC_BACKEND)
-    sub_filter '<head>' '<head><script>window.SC_BACKEND={key:"$ANON"};</script>';
-    sub_filter_once on;
-    sub_filter_types text/html;
-  }
-  location ~* \.html?\$ {
-    try_files \$uri =404;
-    add_header Cache-Control "no-cache";
-    sub_filter '<head>' '<head><script>window.SC_BACKEND={key:"$ANON"};</script>';
-    sub_filter_once on;
-  }
-}
-NGINX
+bash "$BASE/site/deploy/web-conf.sh"
 cat > docker-compose.skillcloud.yml <<YAML
 services:
   web:

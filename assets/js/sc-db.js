@@ -456,8 +456,22 @@
   }
   if (uid()) choosePasswordFirst(read('scc_profile', null));
 
+  /* Session cookie for the web server. On our own server nginx only hands out
+     pages to a signed-in browser: it checks this cookie (the same access token
+     supabase-js keeps in localStorage) against the API before serving a page.
+     Signing out or an expired session clears it. */
+  function syncCookie(s) {
+    var tail = '; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    try {
+      if (s && s.access_token) document.cookie = 'sc_at=' + s.access_token + tail + '; Max-Age=' + (7 * 24 * 3600);
+      else document.cookie = 'sc_at=' + tail + '; Max-Age=0';
+    } catch (e) {}
+  }
+  sb.auth.onAuthStateChange(function (ev, s) { syncCookie(s); });
+
   /* ─────────── start ─────────── */
   var ready = (uid() ? sb.auth.getSession().then(function (r) {
+    syncCookie(r.data.session);
     if (!r.data.session) { localStorage.removeItem('scc_profile'); return null; }
     var id = r.data.session.user.id;
     var stale = !localStorage.getItem(PULLED + id);
