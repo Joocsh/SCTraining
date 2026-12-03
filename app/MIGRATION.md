@@ -68,7 +68,7 @@ Status: ✅ in React and verified · ⏳ next · — not started.
 | 3 | `login.html` | 151 | public | All modes compared. | ✅ |
 | 4 | Redirects: `account`, `admin`, `coach`, `marketing`, `va`, `roles/operations-manager` | ~12 each | user / staff | `src/redirects.js`; the 120 cases (every hash and query) send the visitor to the same page as the originals | ✅ |
 | 5 | `paths.html` | 139 | user | Catalog by department. Built; still needs a signed-in comparison | ⏳ |
-| 6 | `profile.html` | 45 + 426 JS | user (staff with `?id=`) | Reads about 20 tables; prints a report and a certificate | — |
+| 6 | `profile.html` | 45 + 426 JS | user (staff with `?id=`) | Reads about 20 tables; prints a report and a certificate. Built; still needs a signed-in comparison | ⏳ |
 | 7 | `settings.html` | 73 + 125 JS + `staff.js` | user (staff sections) | Accounts, teams, assignments, announcements | — |
 | 8 | `associates.html` | 60 + `staff.js` 997 | staff | Overview, leaderboard, grading, insights | — |
 | 9 | Course player (`course.js`, `course-kit.js`) and `ai.html` | 1,503 | user | Lesson markup becomes data; Introduction gate | — |

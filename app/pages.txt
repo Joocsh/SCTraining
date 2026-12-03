@@ -9,6 +9,7 @@
 /index.html    public
 /login.html    public
 /paths.html    user
+/profile.html  user
 # old addresses that send the visitor on (src/redirects.js)
 /account.html                   user
 /admin.html                     staff
