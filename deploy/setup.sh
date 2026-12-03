@@ -99,6 +99,7 @@ say "4/6 Edge functions and web server"
 for f in "$BASE"/site/supabase/functions/*/; do
   name=$(basename "$f"); rm -rf "volumes/functions/$name"; cp -r "$f" "volumes/functions/$name"
 done
+bash "$BASE/site/deploy/build-app.sh"
 bash "$BASE/site/deploy/web-conf.sh"
 cat > docker-compose.skillcloud.yml <<YAML
 services:

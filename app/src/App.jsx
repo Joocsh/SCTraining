@@ -1,0 +1,69 @@
+/* ══════════════════════════════════════════════════════════
+   Skill Cloud Academy · React app
+   One route per page in pages.txt, at the same address the plain HTML
+   page had. Signed-in and staff pages check the session first, as
+   SCApp.requireAuth did; any page sends a person whose password was set
+   by someone else to choose their own first.
+   ══════════════════════════════════════════════════════════ */
+import { Suspense, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { SessionProvider, useSession } from './lib/session.jsx';
+import { PAGES } from './lib/pages.js';
+import { COMPONENTS } from './routes.jsx';
+import { currentUser, isStaff, loginUrl, pagePath, setLastPage } from './lib/core.js';
+
+/* requireAuth: no session → sign in; staff pages → profile for everyone else */
+function Guard({ access, children }) {
+  const loc = useLocation();
+  const u = currentUser();
+  const path = pagePath(loc.pathname);
+  const blocked = access !== 'public' && (!u || (access === 'staff' && !isStaff(u)));
+  useEffect(() => {
+    if (!u) { if (access !== 'public') window.location.replace(loginUrl(path)); return; }
+    if (access === 'staff' && !isStaff(u)) { window.location.replace('/profile.html'); return; }
+    if (access !== 'public') setLastPage(u.id, path);
+  }, [access, path]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return blocked ? null : children;
+}
+
+/* a password someone else chose comes first */
+function PasswordFirst() {
+  const { user, ready } = useSession();
+  const loc = useLocation();
+  useEffect(() => {
+    if (!ready || !user || !user.mustChange || loc.pathname === '/login.html') return;
+    const here = loc.pathname.split('/').pop() + loc.search + loc.hash;
+    window.location.replace('/login.html?change=1&next=' + encodeURIComponent(here));
+  }, [ready, user, loc]);
+  return null;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <SessionProvider>
+        <PasswordFirst />
+        <Suspense fallback={null}>
+          <Routes>
+            {PAGES.filter((p) => COMPONENTS[p.path]).map((p) => {
+              const C = COMPONENTS[p.path];
+              return <Route key={p.path} path={p.path} element={<Guard access={p.access}><C /></Guard>} />;
+            })}
+            {/* a page not in React yet: load the plain page from the server */}
+            <Route path="*" element={<Leave />} />
+          </Routes>
+        </Suspense>
+      </SessionProvider>
+    </BrowserRouter>
+  );
+}
+
+/* The server answered this address with the app, so there is no plain page
+   to load: say so instead of reloading in a loop. */
+const FIRST = window.location.pathname;
+function Leave() {
+  const loc = useLocation();
+  const here = loc.pathname === FIRST;
+  useEffect(() => { if (!here) window.location.assign(loc.pathname + loc.search + loc.hash); }, [here, loc]);
+  return here ? <p style={{ padding: 40, fontFamily: 'Arial, sans-serif' }}>Page not found. <a href="/">Go to the Home page</a></p> : null;
+}

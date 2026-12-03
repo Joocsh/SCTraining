@@ -3,11 +3,14 @@
 # /opt/skillcloud/web/default.conf (__ANON__ becomes the public anon key).
 #
 # Access rules
-#   public      /, /index.html, /login.html, styles, images, fonts and the few
-#               scripts those two pages need
-#   staff       /associates, /admin, /coach  (admin or coach session)
-#   signed in   every other page and script
-#   never       repository internals (deploy/, supabase/, scratch, .git, *.md ...)
+#   public      the public pages listed in app/pages.txt (/, /index.html,
+#               /login.html), styles, images, fonts and the public app code
+#   staff       /associates, /admin, /coach and staff pages in app/pages.txt
+#               (admin or coach session), and the staff app code
+#   signed in   every other page and script, and the signed-in app code
+#   never       repository internals (deploy/, supabase/, app sources, .git ...)
+# Pages already in React (app/pages.txt) are served by the app (app/dist);
+# every other page is still its plain HTML file.
 # A page request is checked against the API with the browser's session cookie
 # (sc_at, written by assets/js/sc-db.js). No session -> /login.html?next=...
 # ══════════════════════════════════════════════════════════
@@ -68,7 +71,7 @@ server {
   }
 
   # ── never served ──
-  location ~ ^/(\.|deploy/|supabase/|scratch|archive/|skills-source/|tools/|README|CONTRIBUTING) { return 404; }
+  location ~ ^/(\.|deploy/|supabase/|app/|scratch|archive/|skills-source/|tools/|README|CONTRIBUTING) { return 404; }
   location ~* \.(md|sh|py|sql|env|log|bak)$ { return 404; }
 
   # ── API on the same origin as the site ──
@@ -83,10 +86,15 @@ server {
     proxy_read_timeout 3600s;
   }
 
+  # ── the React app: its code (hashed names, kept a month) ──
+  location ^~ /app-assets/u/ { auth_request /_gate/user;  root /site/app/dist; expires 30d; }
+  location ^~ /app-assets/s/ { auth_request /_gate/staff; root /site/app/dist; expires 30d; }
+  location ^~ /app-assets/   { root /site/app/dist; expires 30d; }
+
+  # ── pages already in React (generated from app/pages.txt) ──
+__REACT_PAGES__
+
   # ── public ──
-  location = /            { try_files /index.html =404; }
-  location = /index.html  { }
-  location = /login.html  { }
   location = /login       { return 302 /login.html$is_args$args; }
   location ~ ^/assets/js/(app-core|site|home|courses|learn-dash|sc-db)\.js$ { }
   location ~* \.(css|png|jpe?g|webp|svg|gif|ico|woff2?|ttf|otf)$ { }

@@ -1,0 +1,10 @@
+# Pages already in React, and who may open them.
+#   public  anyone
+#   user    a signed-in account (any role)
+#   staff   an admin or a coach
+# Every path not listed is still the plain HTML page in the repo root.
+# The web server (deploy/web-conf.sh) and the dev server both read this file;
+# src/routes.jsx maps each path to its page.
+/              public
+/index.html    public
+/login.html    public

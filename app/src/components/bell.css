@@ -1,0 +1,16 @@
+/* the notifications bell in the nav (same look as sc-db.js gave it) */
+.sc-bell{position:relative;display:inline-flex;align-items:center;margin-right:8px}
+.sc-bell>button{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid #e3eaf1;background:#fff;color:#0a2647;display:grid;place-items:center;cursor:pointer}
+.sc-bell>button:hover{border-color:#17c3d4}
+.sc-bell svg{width:19px;height:19px}
+.sc-bell .dot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#d2452f;color:#fff;font:800 11px/18px Arial,sans-serif;text-align:center;padding:0 5px}
+.sc-bell .panel{position:absolute;right:0;top:48px;width:min(360px,92vw);max-height:70vh;overflow-y:auto;background:#fff;border:1px solid #e3eaf1;border-radius:16px;box-shadow:0 20px 50px rgba(10,38,71,.18);z-index:200;display:none;text-align:left}
+.sc-bell.open .panel{display:block}
+.sc-bell .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #e3eaf1;font:800 15px "Helvetica Neue",Arial,sans-serif;color:#0a2647}
+.sc-bell .hd button{border:0;background:none;color:#0fa6b6;font-weight:700;font-size:13px;cursor:pointer}
+.sc-bell a.it,.sc-bell div.it{display:block;padding:12px 16px;border-bottom:1px solid #f0f4f8;text-decoration:none;color:#33465c}
+.sc-bell .it.unread{background:#eefbfc}
+.sc-bell .it b{display:block;color:#0a2647;font-size:14.5px}
+.sc-bell .it span{display:block;font-size:13.5px;margin-top:2px}
+.sc-bell .it small{display:block;font-size:12px;color:#8a99ab;margin-top:4px}
+.sc-bell .none{padding:20px 16px;color:#5b6b7e;font-size:14px}

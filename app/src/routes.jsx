@@ -1,0 +1,16 @@
+/* ══════════════════════════════════════════════════════════
+   Which component draws each page in pages.txt. Every page is loaded on
+   demand (lazy): public pages from src/pages/public, signed-in pages from
+   src/pages/user and staff pages from src/pages/staff, so their code lands
+   in the folder the web server guards (see vite.config.js).
+   ══════════════════════════════════════════════════════════ */
+import { lazy } from 'react';
+
+const Home = lazy(() => import('./pages/public/Home.jsx'));
+const Login = lazy(() => import('./pages/public/Login.jsx'));
+
+export const COMPONENTS = {
+  '/': Home,
+  '/index.html': Home,
+  '/login.html': Login
+};
