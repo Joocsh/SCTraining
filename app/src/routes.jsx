@@ -13,6 +13,7 @@ const Profile = lazy(() => import('./pages/user/Profile.jsx'));
 const Settings = lazy(() => import('./pages/user/Settings.jsx'));
 const Associates = lazy(() => import('./pages/staff/Associates.jsx'));
 const Intro = lazy(() => import('./pages/user/courses/Intro.jsx'));
+const Sop = lazy(() => import('./pages/user/courses/Sop.jsx'));
 
 export const COMPONENTS = {
   '/': Home,
@@ -21,5 +22,6 @@ export const COMPONENTS = {
   '/paths.html': Paths,
   '/profile.html': Profile, '/settings.html': Settings,
   '/associates.html': Associates,
-  '/ai.html': Intro
+  '/ai.html': Intro,
+  '/va/sop-foundations.html': Sop
 };

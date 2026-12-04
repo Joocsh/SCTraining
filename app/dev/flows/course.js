@@ -35,7 +35,46 @@ async function answer(snap, gate, gi) {
     }
     await snap('sort moved ' + gi);
     click($('[data-check]', g())); await snap('sort right ' + gi);
+  } else if (t === 'quiz' && $('#qzNext', gate)) {
+    /* SOP Foundations' final check: the first option everywhere (3 of 5), back once, retry, then the right ones */
+    const go = async (pick) => {
+      for (let q = 0; q < 12 && $('#qzNext', g()); q++) {
+        click($$('.opt', g())[0]); await wait(60);
+        if (pick) { click($$('.opt', g()).find((o) => o.dataset.v === pick[q])); await wait(60); }
+        if (q === 1 && !pick) { click('#qzBack'); await wait(60); click('#qzNext'); await wait(60); }
+        click('#qzNext'); await wait(60);
+      }
+    };
+    await go(null); await snap('quiz scored ' + gi);
+    if ($('#qzRetry')) { click('#qzRetry'); await snap('quiz retry ' + gi); await go(QUIZ); await snap('quiz passed ' + gi); }
   }
+}
+const QUIZ = ['b', 'a', 'b', 'a', 'a'];
+const fire = (el, type, init) => el.dispatchEvent(new (type === 'keydown' ? KeyboardEvent : MouseEvent)(type, { bubbles: true, ...init }));
+
+/* the parts some pages draw themselves, tried in their lesson (opened from the outline when it is open) */
+const EXTRAS = [
+  ['.flip', async (snap) => { for (let i = 0; i < $$('.flip').length; i++) click($$('.flip')[i]); await snap('flips on'); click($$('.flip')[0]); await snap('flip off'); }],
+  ['#wheel', async (snap) => {
+    for (let i = 1; i < 6; i++) { fire($('#wheel .seg[data-i="' + i + '"] path'), 'click'); await snap('wheel ' + i, 200); }
+    fire($('#wheel .seg[data-i="0"]'), 'keydown', { key: 'Enter' }); await snap('wheel key');
+  }],
+  ['#doc', async (snap) => { for (let i = 1; i < $$('#doc button').length; i++) { click($$('#doc button')[i]); await snap('doc ' + i, 200); } }]
+];
+async function extras(snap) {
+  const lessons = $$('.lesson');
+  let went = false;
+  for (const [sel, fn] of EXTRAS) {
+    const el = $(sel);
+    if (!el) continue;
+    const n = lessons.indexOf(el.closest('.lesson'));
+    const item = $$('#cNav .c-item:not(.c-sub)').find((x) => +x.dataset.i === n);
+    if (!item || item.classList.contains('locked')) continue;
+    click(item); await snap('open ' + n); went = true;
+    await fn(snap);
+  }
+  /* back to the first lesson not done */
+  if (went) { click($$('#cNav .c-item:not(.c-sub):not(.locked)').pop()); await snap('back to frontier'); }
 }
 
 export async function flow(prefix) {
@@ -48,14 +87,18 @@ export async function flow(prefix) {
   await wait(3400); await snap('toast gone');
   click('#cOutlineBtn'); await snap('outline open');
   click('#cScrim'); await snap('outline closed');
-  const L = $$('.lesson').length;
-  for (let n = 0; n < L; n++) {
+  await extras(snap);
+  const lessons = $$('.lesson'), L = lessons.length;
+  let keyed = false;
+  for (let guard = 0; guard < L; guard++) {
     const l = on();
     if (!l) break;
+    const n = lessons.indexOf(l);
     if (l.classList.contains('split')) {
-      if (n === 1) { key('ArrowRight'); } else click($('[data-phase="quiz"]', l));
+      const keys = !keyed; keyed = true;   /* the arrow keys, on the first lesson in two steps */
+      if (keys) { key('ArrowRight'); } else click($('[data-phase="quiz"]', l));
       await snap('quiz ' + n);
-      if (n === 1) { key('ArrowLeft'); await snap('back to read'); click($('[data-phase="quiz"]', on())); await snap('quiz again'); }
+      if (keys) { key('ArrowLeft'); await snap('back to read'); click($('[data-phase="quiz"]', on())); await snap('quiz again'); }
     }
     const gates = $$('.gate', on());
     for (let gi = 0; gi < gates.length; gi++) await answer(snap, gates[gi], gi);

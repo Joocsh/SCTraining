@@ -215,20 +215,33 @@ export function OutlineBtn() {
 }
 
 /* ── a part the page draws itself: its props and content come from the page ── */
+/* what the page gives a slot: props and content, or a function of the element's own props
+   (one name for many elements: filter tabs, say) */
+function slotProps(o, rest) { return (typeof o === 'function' ? o(rest) : o) || {}; }
 export function Slot({ name, as: T = 'div', children, ...rest }) {
-  const over = useContext(SlotCtx)[name] || {};
+  const over = slotProps(useContext(SlotCtx)[name], rest);
   const { children: kids, ...props } = over;
   return <T {...rest} {...props}>{'children' in over ? kids : children}</T>;
 }
+/* the page's own functions, for the handlers its markup had inline (onclick="…") */
+export function useHandlers() { return useContext(SlotCtx).__on || {}; }
 /* the content of a part the player drives (a gate the page answers itself) */
 export function Fill({ name, children }) {
   const over = useContext(SlotCtx)[name];
   return over && 'children' in over ? over.children : children;
 }
-/* a button that turns "on" and off when clicked (flip cards) */
-export function Toggle({ as: T = 'button', children, ...rest }) {
-  const [on, set] = useState(false);
-  return <T {...rest} className={cx(rest.className, on && 'on')} onClick={() => set((x) => !x)}>{children}</T>;
+/* an element that switches a class when clicked: "on" for a flip card; or, with trigger,
+   when a direct child matching trigger is clicked (an accordion's header). The class
+   starts as the markup has it. slot: the page may add props too (see Slot). */
+export function Toggle({ as: T = 'button', cls = 'on', trigger = null, slot = null, children, ...rest }) {
+  const base = (rest.className || '').split(' ').filter((c) => c && c !== cls);
+  const [on, set] = useState(() => (rest.className || '').split(' ').includes(cls));
+  const over = slotProps(useContext(SlotCtx)[slot], rest);
+  function click(e) {
+    if (trigger) { const t = e.target.closest(trigger); if (!t || t.parentNode !== e.currentTarget) return; }
+    set((x) => !x);
+  }
+  return <T {...rest} {...over} className={cx(...base, on && cls)} onClick={click}>{children}</T>;
 }
 
 export { CourseCtx };

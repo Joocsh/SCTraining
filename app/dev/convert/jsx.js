@@ -53,6 +53,16 @@ function attrName(el, name) {
 }
 export function attrValue(v) { return /["&\n\\{}]/.test(v) ? '{' + JSON.stringify(v) + '}' : '"' + v + '"'; }
 
+const EVENTS = { onclick: 'onClick', onchange: 'onChange', oninput: 'onInput', onkeydown: 'onKeyDown', onkeyup: 'onKeyUp',
+  onsubmit: 'onSubmit', onfocus: 'onFocus', onblur: 'onBlur', onmouseenter: 'onMouseEnter', onmouseleave: 'onMouseLeave' };
+function eventProp(n) { if (!EVENTS[n]) throw new Error('no React name for ' + n); return EVENTS[n]; }
+/* an inline handler's code: this is the element, the page's functions are on h */
+const KEYWORDS = new Set(['if', 'for', 'while', 'return', 'function', 'typeof', 'switch', 'catch']);
+function inlineCode(code) {
+  return code.replace(/\bthis\b/g, 'event.currentTarget')
+    .replace(/(^|[^.\w$])([A-Za-z_$][\w$]*)(\s*\()/g, (m, pre, name, par) => (KEYWORDS.has(name) ? m : pre + 'h.' + name + par));
+}
+
 /* the props of an element as JSX source; notes collects what needs a hand (event handlers) */
 export function props(el, notes, skip = []) {
   const out = [];
@@ -60,7 +70,19 @@ export function props(el, notes, skip = []) {
   for (const a of el.attributes) {
     const n = a.name.toLowerCase();
     if (skip.includes(n)) continue;
-    if (/^on/.test(n)) { if (notes) notes.push(tag + ' ' + n + '="' + a.value + '"'); continue; }
+    if (/^on/.test(n)) {
+      /* notes.inline: the page's handlers become calls on h (the page's handler object, see useHandlers);
+         the ones listed in notes.inline are left out (a component does that job) */
+      if (notes && notes.inline) {
+        const code = a.value.trim();
+        const fn = (code.match(/^([A-Za-z_$][\w$]*)\s*\(/) || [])[1];
+        if (fn && notes.inline.includes(fn)) continue;
+        out.push(eventProp(n) + '={(event) => { ' + inlineCode(code) + ' }}');
+        continue;
+      }
+      if (notes) notes.push(tag + ' ' + n + '="' + a.value + '"');
+      continue;
+    }
     if (n === 'style') { out.push('style={' + styleObject(a.value) + '}'); continue; }
     if (n === 'value' && (tag === 'input' || tag === 'select')) { out.push('defaultValue=' + attrValue(a.value)); continue; }
     if (n === 'checked' && tag === 'input') { out.push('defaultChecked'); continue; }

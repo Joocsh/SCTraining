@@ -198,8 +198,10 @@ function Outline({ api }) {
 }
 
 /* ── a course page: the generated markup (gen) with the player around it ── */
-export default function CoursePage({ gen, css, opts, slots = {}, extra = null }) {
+export default function CoursePage({ gen, css, opts, slots = {}, extra = null, playerRef = null }) {
   const api = usePlayer(opts, gen.META);
+  /* a page that reads the player's state in its own handlers (My work, say) */
+  if (playerRef) playerRef.current = api;
   const { C, meta, state: S } = api;
   const L = meta.length;
   const apiRef = useRef(api); apiRef.current = api;

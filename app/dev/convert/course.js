@@ -23,7 +23,7 @@ function goals(doc) {
   });
 }
 /* course.js twoSteps(): read first, answer after */
-function twoSteps(doc) {
+function twoSteps(doc, force = []) {
   $$('.lesson', doc).forEach((l) => {
     const kids = [...l.children];
     const cut = kids.map((k) => k.classList.contains('checkpoint')).indexOf(true);
@@ -32,7 +32,8 @@ function twoSteps(doc) {
     const quiz = doc.createElement('div'); quiz.className = 'c-quiz';
     kids.forEach((k, i) => (i < cut ? read : quiz).appendChild(k));
     /* the word count of a detached node: textContent, as on the live page */
-    if ((read.textContent || '').trim().split(/\s+/).length < 70) { kids.forEach((k) => l.appendChild(k)); return; }
+    /* force: lessons the page's own script fills before course.js counts the words */
+    if (force.indexOf(l.id) < 0 && (read.textContent || '').trim().split(/\s+/).length < 70) { kids.forEach((k) => l.appendChild(k)); return; }
     read.dataset.gates = $$('.gate', quiz).length;
     l.appendChild(read); l.appendChild(quiz);
     l.classList.add('split');
@@ -42,12 +43,18 @@ function twoSteps(doc) {
 /* slots: ids of parts the page draws itself. A plain element becomes <Slot> (the page
    can change its props and content); a part the player drives (a gate, say) keeps its
    component and its content becomes <Fill> (the page can replace it).
-   toggles: selectors of buttons that switch the class "on" when clicked (flip cards). */
-export async function convert(page, name, slots = [], { toggles = [] } = {}) {
+   toggles: elements that switch a class when clicked: a selector (the class "on", flip
+   cards), or [selector, class, trigger] (the class switches when a direct child matching
+   trigger is clicked: an accordion).
+   split: lessons the page's own script fills before course.js counts their words.
+   inline: the page's inline handlers become calls on its handler object (useHandlers);
+   the functions listed are left out (a toggle does their job). */
+export async function convert(page, name, slots = [], { toggles = [], split = [], inline = null } = {}) {
   const doc = await load(page);
   const notes = [];
+  if (inline) notes.inline = inline;
   goals(doc);
-  twoSteps(doc);
+  twoSteps(doc, split);
   const lessons = $$('.lesson', doc);
   const polls = $$('.task[data-type="poll"]', doc);
   const meta = lessons.map((l) => ({ id: l.id, mod: l.dataset.mod || '', title: l.dataset.title || '', split: l.classList.contains('split'),
@@ -56,13 +63,19 @@ export async function convert(page, name, slots = [], { toggles = [] } = {}) {
   const P = (el, skip) => { const p = props(el, notes, skip); return p.length ? ' ' + p.join(' ') : ''; };
   const map = (el, inner0, depth) => {
     const tag = el.tagName.toLowerCase(), cls = el.classList;
-    const slotted = !!(el.id && slots.includes(el.id));
-    const inner = slotted ? () => '<Fill name="' + el.id + '">' + inner0() + '</Fill>' : inner0;
+    /* a slot is an id, or [selector, name] for parts without one */
+    const hit = slots.find((s) => (typeof s === 'string' ? el.id === s : el.matches(s[0])));
+    const slotted = hit ? (typeof hit === 'string' ? hit : hit[1]) : null;
+    const inner = slotted ? () => '<Fill name="' + slotted + '">' + inner0() + '</Fill>' : inner0;
     const r = part(el, tag, cls, inner, depth);
     if (r != null) return r;
     /* parts the page itself draws (slots): the page can change their props and content */
-    if (slotted) return '<Slot name="' + el.id + '" as="' + tag + '"' + P(el) + '>' + inner0() + '</Slot>';
-    if (toggles.some((t) => el.matches(t))) return '<Toggle as="' + tag + '"' + P(el) + '>' + inner0() + '</Toggle>';
+    const tg = toggles.find((t) => el.matches(typeof t === 'string' ? t : t[0]));
+    if (tg) {
+      const opt = typeof tg === 'string' ? '' : ' cls="' + tg[1] + '" trigger="' + tg[2] + '"';
+      return '<Toggle as="' + tag + '"' + opt + (slotted ? ' slot="' + slotted + '"' : '') + P(el) + '>' + inner0() + '</Toggle>';
+    }
+    if (slotted) return '<Slot name="' + slotted + '" as="' + tag + '"' + P(el) + '>' + inner0() + '</Slot>';
     return null;
   };
   const part = (el, tag, cls, inner, depth) => {
@@ -105,7 +118,8 @@ export async function convert(page, name, slots = [], { toggles = [] } = {}) {
   let seen = false;
   [...doc.body.children].forEach((n) => { if (n === main) seen = true; else if (n.tagName !== 'SCRIPT') (seen ? after : before).push(n); });
   const block = (list) => (list.length ? '(\n    <>\n' + list.map((n) => '      ' + jsx(n, { map, notes }, 3)).join('\n') + '\n    </>\n  )' : 'null');
-  const parts = ['Fill', 'Toggle', 'Lesson', 'Read', 'Quiz', 'Gate', 'Poll', 'Choice', 'PollChoice', 'Match', 'MatchRow', 'Sort', 'SortItem', 'Check', 'Fb', 'CpState', 'Jump', 'Advance', 'Draft', 'Task', 'OutlineBtn'];
+  const H = inline ? '  const h = useHandlers();   // eslint-disable-line no-unused-vars\n' : '';
+  const parts = ['Fill', 'Toggle', 'useHandlers', 'Lesson', 'Read', 'Quiz', 'Gate', 'Poll', 'Choice', 'PollChoice', 'Match', 'MatchRow', 'Sort', 'SortItem', 'Check', 'Fb', 'CpState', 'Jump', 'Advance', 'Draft', 'Task', 'OutlineBtn'];
   const src = '/* Generated from ' + page + ' by dev/convert/course.js: the page\'s markup as it was\n' +
     '   once course.js prepared it. The course player (src/pages/user/course) drives the components. */\n' +
     'import { ' + parts.join(', ') + ', Slot } from \'../course/parts.jsx\';\n\n' +
@@ -114,9 +128,9 @@ export async function convert(page, name, slots = [], { toggles = [] } = {}) {
     'export const TITLE = ' + JSON.stringify(doc.title) + ';\n' +
     'export const DESCRIPTION = ' + JSON.stringify((doc.querySelector('meta[name=description]') || {}).content || '') + ';\n' +
     'export const BODY = ' + JSON.stringify({ className: doc.body.className, data: { ...doc.body.dataset } }) + ';\n\n' +
-    'export function Before() {\n  return ' + block(before) + ';\n}\n\n' +
-    'export function Main() {\n  return (\n    ' + jsx(main, { map, notes }, 2) + '\n  );\n}\n\n' +
-    'export function After() {\n  return ' + block(after) + ';\n}\n';
+    'export function Before() {\n' + H + '  return ' + block(before) + ';\n}\n\n' +
+    'export function Main() {\n' + H + '  return (\n    ' + jsx(main, { map, notes }, 2) + '\n  );\n}\n\n' +
+    'export function After() {\n' + H + '  return ' + block(after) + ';\n}\n';
   const out = [];
   out.push(await write('pages/user/courses/' + name + '.gen.jsx', src));
   out.push(await write('pages/user/courses/' + name + '.css', styles(doc)));
