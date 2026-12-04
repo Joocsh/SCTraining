@@ -11,11 +11,13 @@ const Login = lazy(() => import('./pages/public/Login.jsx'));
 const Paths = lazy(() => import('./pages/user/Paths.jsx'));
 const Profile = lazy(() => import('./pages/user/Profile.jsx'));
 const Settings = lazy(() => import('./pages/user/Settings.jsx'));
+const Associates = lazy(() => import('./pages/staff/Associates.jsx'));
 
 export const COMPONENTS = {
   '/': Home,
   '/index.html': Home,
   '/login.html': Login,
   '/paths.html': Paths,
-  '/profile.html': Profile, '/settings.html': Settings
+  '/profile.html': Profile, '/settings.html': Settings,
+  '/associates.html': Associates
 };

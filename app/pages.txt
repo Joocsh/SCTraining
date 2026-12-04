@@ -11,6 +11,7 @@
 /paths.html    user
 /profile.html  user
 /settings.html user
+/associates.html staff
 # old addresses that send the visitor on (src/redirects.js)
 /account.html                   user
 /admin.html                     staff
