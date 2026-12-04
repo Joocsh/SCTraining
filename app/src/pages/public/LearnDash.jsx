@@ -7,6 +7,7 @@
    The first visit opens a three screen welcome that hands off to step 1.
    ══════════════════════════════════════════════════════════ */
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import A from '../../components/A.jsx';
 import * as db from '../../lib/db.js';
 import { isIntroDone, getRoleBreakdown } from '../../lib/core.js';
@@ -114,7 +115,8 @@ function Welcome({ me, onDone }) {
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const s = SLIDES[at];
-  return (
+  /* added at the end of <body>, where the plain page put it */
+  return createPortal(
     <div className={'ob' + (open ? ' open' : '')} id="ob" role="dialog" aria-modal="true" aria-labelledby="obT" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="ob-card">
         <button className="ob-x" type="button" aria-label="Close" onClick={close}>&times;</button>
@@ -132,7 +134,8 @@ function Welcome({ me, onDone }) {
             onClick={() => { if (last) { seen(); window.location.href = '/ai.html'; } else setAt(at + 1); }}>{last ? <>Start the Introduction &rarr;</> : 'Next'}</button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

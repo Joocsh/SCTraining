@@ -43,7 +43,7 @@ function AccountMenu({ user, here }) {
 
 /* links: [[href, label], ...]; pill: [href, label]; minimal: brand only (login) */
 export default function Nav({ links = [], pill = null, minimal = false }) {
-  const { user, ready } = useSession();
+  const { user, profile } = useSession();
   const loc = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const nav = useRef(null);
@@ -75,7 +75,8 @@ export default function Nav({ links = [], pill = null, minimal = false }) {
         </div>
         <span className="spacer"></span>
         {pill ? <A className="pill" href={pill[0]}>{pill[1]}</A> : null}
-        {user && ready && !user.mustChange ? <Bell /> : null}
+        {/* like sc-db.js: the bell only once the database confirmed the session */}
+        {user && profile && !profile.mustChange ? <Bell /> : null}
         {user
           ? <AccountMenu user={user} here={here} />
           : <a className="user-chip" href={loginUrl(pagePath(loc.pathname))} aria-label="My account"><span className="av">?</span> <span className="uc-label">Log In</span></a>}

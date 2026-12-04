@@ -49,6 +49,10 @@ without losing progress.
 
 `app/dev/compare.js` runs on the dev server (`npm run dev` in `app/`):
 
+A demo session (`app/dev/mock.js`, local only) signs in a pretend associate, admin, coach or first-time visitor,
+so the signed-in views can be compared without a real account. The database refuses its token, so pages that
+read live data send it to the sign-in page, the same on both versions.
+
 1. Open `/__legacy/<page>`, which is the original page, and save a snapshot.
 2. Open the React page in the same tab and save a second snapshot.
 3. Diff the two snapshots. They must be equal.
@@ -64,10 +68,10 @@ Status: ✅ in React and verified · ⏳ next · — not started.
 | # | Page(s) | Size | Access | Notes | Status |
 |---|---|---|---|---|---|
 | 1 | Base: data layer, session, nav, bell, account menu, footer | | | | ✅ |
-| 2 | `index.html` (Home, guided dashboard, welcome) | 281 + 250 JS | public | Visitor view verified at desktop and mobile. The signed-in view needs a real session to compare. | ✅ |
+| 2 | `index.html` (Home, guided dashboard, welcome) | 281 + 250 JS | public | Verified: visitor (desktop and mobile), signed-in associate, first visit with the welcome, admin. | ✅ |
 | 3 | `login.html` | 151 | public | All modes compared. | ✅ |
 | 4 | Redirects: `account`, `admin`, `coach`, `marketing`, `va`, `roles/operations-manager` | ~12 each | user / staff | `src/redirects.js`; the 120 cases (every hash and query) send the visitor to the same page as the originals | ✅ |
-| 5 | `paths.html` | 139 | user | Catalog by department. Built; still needs a signed-in comparison | ⏳ |
+| 5 | `paths.html` | 139 | user | Catalog by department. Verified as associate (VA and Marketing tabs) and as admin | ✅ |
 | 6 | `profile.html` | 45 + 426 JS | user (staff with `?id=`) | Reads about 20 tables; prints a report and a certificate. Built; still needs a signed-in comparison | ⏳ |
 | 7 | `settings.html` | 73 + 125 JS + `staff.js` | user (staff sections) | Accounts, teams, assignments, announcements | — |
 | 8 | `associates.html` | 60 + `staff.js` 997 | staff | Overview, leaderboard, grading, insights | — |
