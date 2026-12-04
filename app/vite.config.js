@@ -57,6 +57,21 @@ function legacyPages() {
         req.url = '/__fake' + req.url;
         handle(req, res).catch((e) => { res.statusCode = 500; res.end(String(e && e.message)); });
       });
+      /* the page converters (dev/convert) write the React source they generate, under src/ only */
+      server.middlewares.use('/__dev/write', (req, res) => {
+        let body = '';
+        req.on('data', (c) => { body += c; });
+        req.on('end', () => {
+          try {
+            const { file, content } = JSON.parse(body);
+            const out = path.resolve(here, 'src', file);
+            if (!out.startsWith(path.join(here, 'src') + path.sep)) throw new Error('outside src/');
+            fs.mkdirSync(path.dirname(out), { recursive: true });
+            fs.writeFileSync(out, content);
+            res.end('ok');
+          } catch (e) { res.statusCode = 400; res.end(String(e.message)); }
+        });
+      });
       server.middlewares.use((req, res, next) => {
         let url = decodeURIComponent((req.url || '/').split('?')[0]);
         /* /__legacy/<page>: the plain HTML page, to compare it with its React version */
