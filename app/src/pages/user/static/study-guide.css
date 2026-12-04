@@ -1,0 +1,62 @@
+
+  .sg-page{ background:#fff; }
+
+  /* ── Header band ───────────────────────────────────────── */
+  .sg-header{ max-width:820px; margin:0 auto; padding:56px 24px 28px; }
+  .sg-eyebrow{ font-size:12px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; color:var(--teal-d); margin:0 0 14px; }
+  .sg-h1{ font-size:clamp(32px,5vw,50px); font-weight:900; letter-spacing:-1.2px; line-height:1.05; margin:0 0 18px; color:var(--ink); }
+  .sg-lead{ font-size:17px; color:var(--muted); max-width:560px; line-height:1.6; margin:0; }
+
+  /* ── Role switcher: plain text tabs, no pills, no cards ── */
+  .sg-switcher{
+    position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .sg-switcher-inner{
+    max-width:820px; margin:0 auto; padding:0 24px; display:flex; gap:28px; overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .sg-switcher-inner::-webkit-scrollbar{ display:none; }
+  .sg-tab{
+    background:none; border:none; padding:16px 0; font-size:14px; font-weight:700; color:var(--muted);
+    cursor:pointer; white-space:nowrap; position:relative; flex-shrink:0;
+  }
+  .sg-tab::after{
+    content:''; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--role-accent);
+    transform:scaleX(0); transition:transform .2s ease;
+  }
+  .sg-tab.active{ color:var(--ink); }
+  .sg-tab.active::after{ transform:scaleX(1); }
+
+  /* ── Content column ───────────────────────────────────── */
+  .sg-main{ max-width:820px; margin:0 auto; padding:36px 24px 120px; }
+  .sg-role-section{ display:none; }
+  .sg-role-section.active{ display:block; animation:sgFade .35s ease both; }
+  @keyframes sgFade{ from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none} }
+
+  .sg-role-kicker{
+    display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:800;
+    letter-spacing:.8px; text-transform:uppercase; color:var(--role-accent); margin-bottom:10px;
+  }
+  .sg-role-kicker::before{ content:''; width:7px; height:7px; border-radius:50%; background:var(--role-accent); }
+  .sg-role-title{ font-size:clamp(26px,4vw,34px); font-weight:900; letter-spacing:-.8px; margin:0 0 10px; color:var(--ink); }
+  .sg-role-intro{ font-size:16px; color:var(--muted); line-height:1.7; max-width:640px; margin:0 0 8px; }
+  .sg-role-link{ font-size:13.5px; font-weight:700; }
+
+  .sg-topic{ margin-top:52px; padding-top:8px; border-top:1px solid var(--line); }
+  .sg-topic:first-of-type{ margin-top:44px; }
+  .sg-topic-h{ font-size:20px; font-weight:900; letter-spacing:-.3px; color:var(--ink); margin:0 0 14px; }
+  .sg-topic-body p{ font-size:15.5px; color:var(--ink); line-height:1.75; margin:0 0 14px; }
+  .sg-topic-body p:last-child{ margin-bottom:0; }
+  .sg-topic-body strong{ color:var(--ink); }
+  .sg-topic-body .num{ font-weight:800; color:var(--role-accent); }
+
+  .sg-note{
+    border-left:3px solid var(--role-accent); padding:2px 0 2px 18px; margin:18px 0;
+  }
+  .sg-note p{ font-size:14px; color:var(--muted); font-style:italic; margin:0; }
+
+  @media (max-width:640px){
+    .sg-switcher-inner{ gap:20px; }
+    .sg-topic{ margin-top:40px; }
+  }

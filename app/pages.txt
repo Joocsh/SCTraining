@@ -1,6 +1,7 @@
 # Pages already in React, and who may open them.
 #   public  anyone
 #   user    a signed-in account (any role)
+#   intro   a signed-in account that has finished the Introduction
 #   staff   an admin or a coach
 # Every path not listed is still the plain HTML page in the repo root.
 # The web server (deploy/web-conf.sh) and the dev server both read this file;
@@ -14,6 +15,24 @@
 /associates.html staff
 /ai.html       user
 /va/sop-foundations.html user
+/va/asana.html user
+/va/ai-real-estate-ops.html user
+/va/operations-manager.html user
+/marketing-training.html user
+/ai-lab.html  user
+/study-guide.html user
+/mls.html     intro
+/simulator.html intro
+/guides/blog-post-with-claude.html user
+/guides/caption-signoff-generator.html user
+/guides/chatgpt-ads-agent.html user
+/guides/chatgpt-ads-targeting-playbook.html user
+/guides/crm-health-call-list.html user
+/guides/heygen-hook-writer.html user
+/guides/hyperlocal-market-emails.html user
+/guides/persuasion-skill-claude.html user
+/guides/review-interview-bot.html user
+/guides/room-to-reel-video.html user
 # old addresses that send the visitor on (src/redirects.js)
 /account.html                   user
 /admin.html                     staff

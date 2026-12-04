@@ -5,6 +5,7 @@
    in the folder the web server guards (see vite.config.js).
    ══════════════════════════════════════════════════════════ */
 import { lazy } from 'react';
+import { GUIDES, guide } from './pages/user/guides/load.jsx';
 
 const Home = lazy(() => import('./pages/public/Home.jsx'));
 const Login = lazy(() => import('./pages/public/Login.jsx'));
@@ -14,6 +15,14 @@ const Settings = lazy(() => import('./pages/user/Settings.jsx'));
 const Associates = lazy(() => import('./pages/staff/Associates.jsx'));
 const Intro = lazy(() => import('./pages/user/courses/Intro.jsx'));
 const Sop = lazy(() => import('./pages/user/courses/Sop.jsx'));
+const Asana = lazy(() => import('./pages/user/courses/Asana.jsx'));
+const AiOps = lazy(() => import('./pages/user/courses/AiOps.jsx'));
+const Ops = lazy(() => import('./pages/user/courses/Ops.jsx'));
+const Marketing = lazy(() => import('./pages/user/courses/Marketing.jsx'));
+const AiLab = lazy(() => import('./pages/user/static/AiLab.jsx'));
+const StudyGuide = lazy(() => import('./pages/user/static/StudyGuide.jsx'));
+const Mls = lazy(() => import('./pages/user/static/Mls.jsx'));
+const Simulator = lazy(() => import('./pages/user/static/Simulator.jsx'));
 
 export const COMPONENTS = {
   '/': Home,
@@ -23,5 +32,15 @@ export const COMPONENTS = {
   '/profile.html': Profile, '/settings.html': Settings,
   '/associates.html': Associates,
   '/ai.html': Intro,
-  '/va/sop-foundations.html': Sop
+  '/va/sop-foundations.html': Sop,
+  '/va/asana.html': Asana,
+  '/va/ai-real-estate-ops.html': AiOps,
+  '/va/operations-manager.html': Ops,
+  '/marketing-training.html': Marketing,
+  '/ai-lab.html': AiLab,
+  '/study-guide.html': StudyGuide,
+  '/mls.html': Mls,
+  '/simulator.html': Simulator
 };
+/* the AI Lab guides, one route each */
+GUIDES.forEach((name) => { COMPONENTS['/guides/' + name + '.html'] = guide(name); });

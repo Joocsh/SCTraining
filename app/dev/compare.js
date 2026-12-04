@@ -9,7 +9,7 @@
      const c = await import('/dev/compare.js');
      c.save('legacy');            // on /__legacy/index.html
      c.save('react');             // on /index.html
-     c.diff('legacy', 'react');   // → [] when they match
+     await c.diff('legacy', 'react');   // → no diffs when they match
    ══════════════════════════════════════════════════════════ */
 function pos(el) { let x = 0, y = 0, e = el; while (e) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
 const strip = (u) => String(u).replace(/\/__legacy\//g, '/').replace(/__legacy%2F/g, '');
@@ -30,9 +30,39 @@ export function snapshot(root = document.body) {
   });
   return out;
 }
-export function save(name, root) { const s = snapshot(root); localStorage.setItem('__cmp_' + name, JSON.stringify(s)); return s.length; }
-export function diff(a, b, max = 30) {
-  const A = JSON.parse(localStorage.getItem('__cmp_' + a) || '[]'), B = JSON.parse(localStorage.getItem('__cmp_' + b) || '[]');
+/* single snapshots go to localStorage; step snapshots ("<name>:<n>", hundreds of them per
+   flow) to IndexedDB, which has room for them */
+const idb = () => new Promise((res, rej) => {
+  const r = indexedDB.open('__cmp', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('s');
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+});
+const pending = [];
+async function put(k, v) {
+  const db = await idb();
+  await new Promise((res, rej) => { const tx = db.transaction('s', 'readwrite'); tx.objectStore('s').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  db.close();
+}
+async function get(k) {
+  if (!k.includes(':')) return JSON.parse(localStorage.getItem('__cmp_' + k) || '[]');
+  await Promise.all(pending);
+  const db = await idb();
+  const v = await new Promise((res) => { const r = db.transaction('s').objectStore('s').get(k); r.onsuccess = () => res(r.result); r.onerror = () => res(undefined); });
+  db.close();
+  return v || [];
+}
+export function save(name, root) {
+  const s = snapshot(root);
+  if (name.includes(':')) pending.push(put(name, s));
+  else localStorage.setItem('__cmp_' + name, JSON.stringify(s));
+  return s.length;
+}
+/* every step snapshot written */
+export const flush = () => Promise.all(pending);
+/* a step snapshot, to look at */
+export const load = get;
+export async function diff(a, b, max = 30) {
+  const A = await get(a), B = await get(b);
   const out = [];
   for (let i = 0; i < Math.max(A.length, B.length) && out.length < max; i++) if (A[i] !== B[i]) out.push({ i, [a]: A[i], [b]: B[i] });
   return { [a]: A.length, [b]: B.length, diffs: out };
@@ -63,9 +93,9 @@ export async function each(name, selector, wait = 300) {
   }
   return n;
 }
-export function diffEach(a, b, n, max = 6) {
+export async function diffEach(a, b, n, max = 6) {
   const out = {};
-  for (let i = 0; i < n; i++) { const d = diff(a + ':' + i, b + ':' + i, max); out[i] = d.diffs.length ? d : d[a + ':' + i] + ' same'; }
+  for (let i = 0; i < n; i++) { const d = await diff(a + ':' + i, b + ':' + i, max); out[i] = d.diffs.length ? d : d[a + ':' + i] + ' same'; }
   return out;
 }
 

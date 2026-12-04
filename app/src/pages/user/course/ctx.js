@@ -9,3 +9,6 @@ export const GateCtx = createContext(null);
 export const TaskCtx = createContext(null);
 /* the parts a page draws itself (see Slot) */
 export const SlotCtx = createContext({});
+/* the page's own functions for the handlers its markup had inline (slots.__on), behind a
+   value that never changes, so the lessons' markup does not draw again when the page's state does */
+export const HandlersCtx = createContext({});

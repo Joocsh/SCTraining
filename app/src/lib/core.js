@@ -98,6 +98,16 @@ export function getLastPage(userId) {
 
 /* ---------- progress engine ---------- */
 export function getProgress(userId) { return read(LS_PROGRESS + userId, { modes: {}, history: [] }); }
+export function setModeScore(userId, role, mode, score, max) {
+  const p = getProgress(userId);
+  p.modes[role + '.' + mode] = { role, mode, score, max, ts: Date.now() };
+  p.history.unshift({ role, mode, score, max, ts: Date.now() });
+  p.history = p.history.slice(0, 30);
+  db.write(LS_PROGRESS + userId, p);
+  const me = currentUser();
+  if (me && userId === me.id && mode !== 'email') db.modeScore(role, mode, score);
+  return p;
+}
 export function getOverallPercent(userId) {
   const p = getProgress(userId);
   let s = 0, m = 0;

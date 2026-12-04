@@ -8,12 +8,12 @@
    Progress is kept as before: localStorage (<store><user id>) and the
    database (db.courseState, db.attempt).
    ══════════════════════════════════════════════════════════ */
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import Page from '../../../components/Page.jsx';
 import { CSS } from '../../../lib/css.js';
 import * as db from '../../../lib/db.js';
 import { currentUser, hasCourse, isIntroDone } from '../../../lib/core.js';
-import { CourseCtx, SlotCtx } from './ctx.js';
+import { CourseCtx, HandlersCtx, SlotCtx } from './ctx.js';
 
 export const ARROW = <path d="M5 12h14M13 6l6 6-6 6" />;
 const CHECK = <path d="M5 12.5l4.5 4.5L19 7.5" />;
@@ -205,6 +205,11 @@ export default function CoursePage({ gen, css, opts, slots = {}, extra = null, p
   const { C, meta, state: S } = api;
   const L = meta.length;
   const apiRef = useRef(api); apiRef.current = api;
+  /* the generated markup is drawn once: only the parts that read the player or a slot
+     (lessons, checkpoints, slots) draw again when they change */
+  const slotsRef = useRef(slots); slotsRef.current = slots;
+  const handlers = useMemo(() => new Proxy({}, { get: (_, k) => (...a) => slotsRef.current.__on[k](...a) }), []);
+  const body = useMemo(() => <><gen.Before /><gen.Main /><gen.After /></>, [gen]);
   const [gate] = useState(() => {
     /* the Introduction comes first: it opens every other training */
     if (opts.id !== 'intro' && !isIntroDone()) return 'intro';
@@ -286,11 +291,7 @@ export default function CoursePage({ gen, css, opts, slots = {}, extra = null, p
     <Page title={gen.TITLE} description={gen.DESCRIPTION} css={links} bodyClass={bodyClass}>
       {css ? <style>{css}</style> : null}
       <CourseCtx.Provider value={api}>
-        <SlotCtx.Provider value={slots}>
-          <gen.Before />
-          <gen.Main />
-          <gen.After />
-        </SlotCtx.Provider>
+        <SlotCtx.Provider value={slots}><HandlersCtx.Provider value={handlers}>{body}</HandlersCtx.Provider></SlotCtx.Provider>
       </CourseCtx.Provider>
       <div className="c-topline"><i id="cTop" style={{ width: ((C.cur + 1) / L * 100) + '%' }}></i></div>
       <aside className="c-outline" id="cOutline" aria-label="Course outline"><div className="c-outline-hd"><h1>{opts.title}</h1>

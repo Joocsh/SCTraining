@@ -1,0 +1,117 @@
+
+    :root {
+      --v-navy: #0a2647;
+      --v-navy2: #0f3460;
+      --v-cyan: #17c3d4;
+      --v-cyan-d: #0fa6b6;
+      --v-ink: #0c1e33;
+      --v-muted: #5b6b7e;
+      --v-bg: #f6f9fc;
+      --v-line: #e3eaf1;
+    }
+    * { box-sizing: border-box }
+
+    .disp {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-weight: 900;
+      letter-spacing: -1px;
+      line-height: 1.05;
+    }
+
+    /* HERO */
+    .ai-hero {
+      position: relative;
+      background: linear-gradient(165deg, var(--v-navy) 0%, var(--v-navy2) 60%, #123a63 100%);
+      color: #fff;
+      overflow: hidden;
+      padding: 56px 24px 78px;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 96%);
+    }
+    .ai-hero:before {
+      content: "";
+      position: absolute;
+      left: -8%;
+      top: -25%;
+      width: 46%;
+      height: 65%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(23,195,212,.18), transparent 72%);
+      pointer-events: none;
+    }
+    .ai-hero-inner { max-width: 1080px; margin: 0 auto; position: relative; z-index: 2; }
+    .ai-back {
+      display: inline-flex; align-items: center; gap: 7px;
+      color: rgba(255,255,255,.5); font-size: 13.5px; font-weight: 700;
+      margin-bottom: 26px; margin-right: 18px; transition: color .2s;
+    }
+    .ai-back::before { content: '\2190'; font-size: 15px; }
+    .ai-back:hover { color: #fff; text-decoration: none; }
+
+    .ai-hero h1 { font-size: clamp(30px, 4.6vw, 46px); margin: 0 0 16px; }
+    .ai-hero h1 .cy { color: var(--v-cyan) }
+    .ai-hero p.lead {
+      font-size: 18px; color: #fff; max-width: 620px; margin: 0;
+      line-height: 1.65; text-shadow: 0 1px 3px rgba(10,38,71,.4);
+    }
+
+    /* CONTENT */
+    .lab-content { max-width: 1080px; margin: 0 auto; padding: 64px 24px 90px; }
+    .lab-intro { max-width: 640px; margin: 0 0 44px; }
+    .lab-intro h2 {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 24px; font-weight: 900; color: var(--v-navy); margin: 0 0 10px;
+    }
+    .lab-intro p { font-size: 16px; line-height: 1.65; color: var(--v-muted); margin: 0; }
+
+    /* GRID */
+    .lab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .lab-card {
+      position: relative;
+      background: #fff;
+      border: 1px solid var(--v-line);
+      border-radius: 18px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(10,38,71,.03);
+      transition: transform .3s cubic-bezier(.25,1,.5,1), box-shadow .3s cubic-bezier(.25,1,.5,1);
+    }
+    a.lab-card { text-decoration: none; color: inherit; }
+    a.lab-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(10,38,71,.09); text-decoration: none; }
+    .lab-card.locked { opacity: .6; }
+    .lab-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: rgba(23,195,212,.1);
+      color: var(--v-cyan-d);
+      display: grid; place-items: center;
+      margin-bottom: 18px;
+      flex: none;
+    }
+    .lab-icon svg { width: 22px; height: 22px; }
+    .lab-badge {
+      position: absolute; top: 22px; right: 22px;
+      font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .lab-badge.available { background: rgba(23,195,212,.1); color: var(--v-cyan-d); border: 1px solid rgba(23,195,212,.25); }
+    .lab-badge.soon { background: rgba(91,107,126,.08); color: var(--v-muted); border: 1px solid rgba(91,107,126,.18); }
+    .lab-card h3 {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 17px; font-weight: 800; color: var(--v-navy);
+      margin: 0 0 8px; padding-right: 60px;
+    }
+    .lab-card p { font-size: 14px; line-height: 1.55; color: var(--v-muted); margin: 0 0 20px; flex: 1; }
+    .lab-cta {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13.5px; font-weight: 800; color: var(--v-cyan-d);
+    }
+    .lab-card.locked .lab-cta { color: var(--v-muted); }
+
+    @media(max-width:920px) {
+      .lab-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media(max-width:640px) {
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+  

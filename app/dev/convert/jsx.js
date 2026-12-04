@@ -97,12 +97,17 @@ export function props(el, notes, skip = []) {
   return out;
 }
 
+/* elements that keep their white space: <pre>, <textarea>, and anything CSS gives white-space: pre… (found by load) */
+const KEEP = new WeakSet();
+function keeps(el) { for (let e = el; e; e = e.parentElement) { if (KEEP.has(e) || /^(PRE|TEXTAREA)$/.test(e.tagName)) return true; } return false; }
+
 const isInline = (n) => n && (n.nodeType === 3 || (n.nodeType === 1 && INLINE.has(n.tagName.toLowerCase())));
 function sib(n, dir) { let s = n[dir]; while (s && s.nodeType === 8) s = s[dir]; return s; }
 
 export function text(t) {
   if (!t) return '';
-  if (/^[^{}<>&]+$/.test(t) && t === t.trim() && !/^\s|\s$/.test(t)) return t;
+  /* plain JSX text only when JSX keeps it as it is: no line breaks, tabs or runs of spaces */
+  if (/^[^{}<>&\n\r\t]+$/.test(t) && t === t.trim() && !/ {2}/.test(t)) return t;
   return '{' + JSON.stringify(t) + '}';
 }
 
@@ -111,7 +116,7 @@ export function text(t) {
 export function jsx(node, opt = {}, depth = 0) {
   const pad = '  '.repeat(depth);
   if (node.nodeType === 3) {
-    const pre = node.parentElement && node.parentElement.closest('pre,textarea');
+    const pre = node.parentElement && keeps(node.parentElement);
     const t = pre ? node.textContent : node.textContent.replace(/[\t\n\r\f ]+/g, ' ');
     return t ? text(t) : '';
   }
@@ -135,7 +140,7 @@ export function jsx(node, opt = {}, depth = 0) {
 export function children(el, opt, depth) {
   const kids = [...(el.content ? el.content.childNodes : el.childNodes)].filter((n) => n.nodeType !== 8);
   const blocky = kids.every((n) => (n.nodeType === 3 ? !n.textContent.trim() : !isInline(n)));
-  const pre = el.closest('pre,textarea');
+  const pre = keeps(el);
   if (blocky && !pre) {
     const pad = '  '.repeat(depth + 1);
     const parts = kids.filter((n) => n.nodeType === 1).map((n) => jsx(n, opt, depth + 1)).filter(Boolean);
@@ -164,7 +169,22 @@ export function links(doc, pageUrl) {
 
 export async function load(pageUrl) {
   const html = await fetch('/__legacy/' + pageUrl.replace(/^\//, '')).then((r) => r.text());
-  return new DOMParser().parseFromString(html, 'text/html');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  /* elements whose CSS keeps white space (white-space: pre, pre-wrap…): their line breaks are content */
+  const css = [styles(doc)];
+  for (const href of links(doc, pageUrl)) css.push(await fetch(href).then((r) => (r.ok ? r.text() : '')).catch(() => ''));
+  const sheet = new CSSStyleSheet();
+  const walk = (rules) => [...rules].forEach((r) => {
+    if (r.cssRules && !r.selectorText) return walk(r.cssRules);
+    if (r.selectorText && /^(pre|pre-wrap|pre-line|break-spaces)$/.test(r.style.whiteSpace || r.style.getPropertyValue('white-space'))) {
+      r.selectorText.split(',').forEach((sel) => {
+        sel = sel.replace(/::?[\w-]+(\([^)]*\))?/g, '').trim();
+        try { doc.querySelectorAll(sel).forEach((el) => KEEP.add(el)); } catch (e) { /* not a selector querySelectorAll knows */ }
+      });
+    }
+  });
+  for (const t of css) { try { sheet.replaceSync(t); walk(sheet.cssRules); } catch (e) { /* skip */ } }
+  return doc;
 }
 export async function write(file, content) {
   const r = await fetch('/__dev/write', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file, content }) });

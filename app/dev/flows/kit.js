@@ -3,7 +3,7 @@
    on the plain page and on its React version and saves a snapshot after
    each one ("<prefix>:<n>"), so compare.diffEach can show where they part.
    ══════════════════════════════════════════════════════════ */
-import { save } from '../compare.js';
+import { save, flush } from '../compare.js';
 
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const $ = (s, r) => (r || document).querySelector(s);
@@ -39,13 +39,16 @@ export function steady() {
 /* a snapshot per step */
 export function stepper(prefix) {
   let n = 0;
-  const names = [];
+  const names = [], times = [];
   const snap = async (name, ms = 900) => {
     await wait(Math.max(ms, 800));   /* past the site's enter animations (the save bar, switches) */
+    /* and until the pictures on screen have loaded (lazy ones load when they show) */
+    for (let t = 0; t < 30 && [...document.images].some((i) => i.getClientRects().length && !i.complete); t++) await wait(100);
     window.scrollTo({ top: 0, behavior: 'instant' });
-    save(prefix + ':' + n); names.push(n + ' ' + name); n++;
+    save(prefix + ':' + n); await flush(); names.push(n + ' ' + name); times.push(Math.round(performance.now())); n++;
   };
   snap.names = names;
+  snap.times = times;
   snap.count = () => n;
   return snap;
 }

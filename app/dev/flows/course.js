@@ -59,8 +59,46 @@ const EXTRAS = [
     for (let i = 1; i < 6; i++) { fire($('#wheel .seg[data-i="' + i + '"] path'), 'click'); await snap('wheel ' + i, 200); }
     fire($('#wheel .seg[data-i="0"]'), 'keydown', { key: 'Enter' }); await snap('wheel key');
   }],
-  ['#doc', async (snap) => { for (let i = 1; i < $$('#doc button').length; i++) { click($$('#doc button')[i]); await snap('doc ' + i, 200); } }]
+  ['#doc', async (snap) => { for (let i = 1; i < $$('#doc button').length; i++) { click($$('#doc button')[i]); await snap('doc ' + i, 200); } }],
+  /* Marketing: the deck viewer, the prompt library, accordions, colors */
+  ['[data-slides*=","]', async (snap) => {
+    click($('.lesson.on [data-slides*=","]') || $('[data-slides*=","]')); await snap('slides open');
+    click('#lbNx'); await snap('slide next');
+    bodyKey('ArrowLeft'); await snap('slide key back');
+    bodyKey('ArrowRight'); await snap('slide key next');
+    bodyKey('Escape'); await snap('slides closed by key');
+  }],
+  ['[data-slides]:not([data-slides*=","])', async (snap) => {
+    click($('.lesson.on [data-slides]:not([data-slides*=","])') || $('[data-slides]:not([data-slides*=","])')); await snap('one slide');
+    click('#lb'); await snap('closed by backdrop');
+  }],
+  ['.ptab', async (snap) => { for (let i = 0; i < $$('.ptab').length; i++) { click($$('.ptab')[i]); await snap('tab ' + i, 200); } click($$('.ptab')[0]); }],
+  ['.pc-h', async (snap) => {
+    click($$('.pc-h')[0]); await snap('card open'); click($$('.pc-h')[1]); click($$('.pc-h')[0]); await snap('cards switched');
+    click($('.pcopy')); await snap('prompt copied');
+  }],
+  ['.acc-h', async (snap) => { click($$('.acc-h')[0]); click($$('.acc-h')[1]); await snap('accordions'); }],
+  ['.sw', async (snap) => { click($$('.sw')[0]); await snap('hex copied'); }],
+  ['button.tool', async (snap) => { click($$('button.tool')[0]); await snap('tool jump'); }]
 ];
+const bodyKey = (k) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+
+/* Operations Manager's "My work" panel, after the course: both tabs, the download, Escape */
+async function myWork(snap, out) {
+  if (!$('#mwOpen')) return;
+  const made = [];
+  URL.createObjectURL = (b) => { made.push(b); return 'blob:flow'; };
+  const realClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () { if (this.download) return; realClick.call(this); };
+  click('#mwOpen'); await snap('my work open');
+  click('.mw-tabs button[data-tab="work"]'); await snap('my work tab');
+  click('#mwDownload'); await wait(100);
+  if (made[0]) out.download = await made[0].text();
+  click('.mw-tabs button[data-tab="progress"]'); await snap('my progress tab');
+  bodyKey('Escape'); await snap('my work closed');
+  click('#mwOpen'); await snap('my work again'); click('#mwScrim'); await snap('closed by scrim');
+  HTMLAnchorElement.prototype.click = realClick;
+}
 async function extras(snap) {
   const lessons = $$('.lesson');
   let went = false;
@@ -80,6 +118,10 @@ async function extras(snap) {
 export async function flow(prefix) {
   steady();
   const snap = stepper(prefix);
+  const toasts = [];
+  const tEl = $('#cToast');
+  const mo = tEl && new MutationObserver(() => toasts.push(snap.count() + ' ' + Math.round(performance.now()) + ' ' + tEl.className + ' ' + $('#cToastT').textContent));
+  if (mo) mo.observe(tEl, { attributes: true, attributeFilter: ['class'] });
   await snap('start', 1500);
   /* the last lesson is locked: the toast says so */
   const items = $$('#cNav .c-item');
@@ -88,6 +130,8 @@ export async function flow(prefix) {
   click('#cOutlineBtn'); await snap('outline open');
   click('#cScrim'); await snap('outline closed');
   await extras(snap);
+  const out = {};
+  await myWork(snap, out); out.downloadStart = out.download;
   const lessons = $$('.lesson'), L = lessons.length;
   let keyed = false;
   for (let guard = 0; guard < L; guard++) {
@@ -116,13 +160,17 @@ export async function flow(prefix) {
     await snap('next ' + n);
   }
   /* back through the outline: a checkpoint row, then the first lesson */
+  await myWork(snap, out);
+  /* the page's own parts again, now that every lesson is open */
+  await extras(snap);
   click('#cOutlineBtn'); await snap('outline at end');
   const sub = $$('#cNav .c-sub')[0];
   if (sub) { click(sub); await snap('outline checkpoint'); }
   click($$('#cNav .c-item')[0]); await snap('outline first');
   const cert = $('[data-cert]');
   if (cert) { click(cert); await snap('cert again'); key('Escape'); }
-  return { steps: snap.count(), names: snap.names };
+  if (mo) mo.disconnect();
+  return { steps: snap.count(), names: snap.names, times: snap.times, toasts, ...out };
 }
 
 export function run(prefix) {

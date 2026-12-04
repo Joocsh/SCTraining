@@ -12,18 +12,22 @@ import { PAGES } from './lib/pages.js';
 import { COMPONENTS } from './routes.jsx';
 import { REDIRECTS } from './redirects.js';
 import { isReactPage } from './lib/pages.js';
-import { currentUser, isStaff, loginUrl, pagePath, setLastPage } from './lib/core.js';
+import { currentUser, isIntroDone, isStaff, loginUrl, pagePath, setLastPage } from './lib/core.js';
 
-/* requireAuth: no session → sign in; staff pages → profile for everyone else.
+/* requireAuth: no session → sign in; staff pages → profile for everyone else;
+   intro pages → the Introduction until it is finished (requireIntro).
    remember: record it as the last page (the old redirect pages did not). */
 function Guard({ access, remember = true, children }) {
   const loc = useLocation();
   const u = currentUser();
   const path = pagePath(loc.pathname);
-  const blocked = access !== 'public' && (!u || (access === 'staff' && !isStaff(u)));
+  const noIntro = access === 'intro' && !!u && !isIntroDone(u);
+  const blocked = access !== 'public' && (!u || (access === 'staff' && !isStaff(u)) || noIntro);
   useEffect(() => {
     if (!u) { if (access !== 'public') window.location.replace(loginUrl(path)); return; }
     if (access === 'staff' && !isStaff(u)) { window.location.replace('/profile.html'); return; }
+    /* requireIntro: the practice pages open once the Introduction is finished */
+    if (noIntro) { window.location.replace('/ai.html?locked=simulations'); return; }
     if (access !== 'public' && remember) setLastPage(u.id, path);
   }, [access, path, remember]);   // eslint-disable-line react-hooks/exhaustive-deps
   return blocked ? null : children;

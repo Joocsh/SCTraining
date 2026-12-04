@@ -7,7 +7,7 @@
    ══════════════════════════════════════════════════════════ */
 import { Children, cloneElement, createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
 import * as db from '../../../lib/db.js';
-import { CourseCtx, GateCtx, TaskCtx, SlotCtx, useCourse } from './ctx.js';
+import { CourseCtx, GateCtx, TaskCtx, SlotCtx, HandlersCtx, useCourse } from './ctx.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ') || undefined;
 const LessonCtx = createContext(0);
@@ -201,7 +201,9 @@ export function Draft({ defaultValue, ...rest }) {
       db.draft(id, v);
     }, 400);
   }
-  return <textarea {...rest} defaultValue={have || defaultValue} onChange={input}></textarea>;
+  /* what the box starts with, kept as it was (the plain page never rewrote it while typing) */
+  const [initial] = useState(() => have || defaultValue);
+  return <textarea {...rest} defaultValue={initial} onChange={input}></textarea>;
 }
 
 /* ── the outline button course.js put first in the top bar ── */
@@ -224,7 +226,7 @@ export function Slot({ name, as: T = 'div', children, ...rest }) {
   return <T {...rest} {...props}>{'children' in over ? kids : children}</T>;
 }
 /* the page's own functions, for the handlers its markup had inline (onclick="…") */
-export function useHandlers() { return useContext(SlotCtx).__on || {}; }
+export function useHandlers() { return useContext(HandlersCtx); }
 /* the content of a part the player drives (a gate the page answers itself) */
 export function Fill({ name, children }) {
   const over = useContext(SlotCtx)[name];

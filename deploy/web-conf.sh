@@ -14,7 +14,7 @@ touch "$BASE/web/default.conf"
 pages=$(mktemp)
 if [ -f "$SITE/app/pages.txt" ]; then
   sed 's/#.*//' "$SITE/app/pages.txt" | awk 'NF >= 2 {
-    gate = ($2 == "staff") ? " auth_request /_gate/staff;" : ($2 == "user") ? " auth_request /_gate/user;" : "";
+    gate = ($2 == "staff") ? " auth_request /_gate/staff;" : ($2 == "public") ? "" : " auth_request /_gate/user;";
     printf "  location = %s {%s try_files /app/dist/index.html =404; }\n", $1, gate
   }' > "$pages"
 else
