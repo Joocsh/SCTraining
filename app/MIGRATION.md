@@ -50,8 +50,16 @@ without losing progress.
 `app/dev/compare.js` runs on the dev server (`npm run dev` in `app/`):
 
 A demo session (`app/dev/mock.js`, local only) signs in a pretend associate, admin, coach or first-time visitor,
-so the signed-in views can be compared without a real account. The database refuses its token, so pages that
-read live data send it to the sign-in page, the same on both versions.
+so the signed-in views can be compared without a real account.
+
+Pages that read live data are compared on the **practice database** (`app/dev/fake`, local only). It is a real
+Postgres running inside the dev server (PGlite) with the real schema: `supabase/migrations` run unchanged, so
+the views, functions and row level security are the production ones. `dev/fake/seed.sql` adds practice
+people (an admin, a coach and associates in different states). A small layer answers the requests supabase-js
+sends (tables, functions, sign in, the two Edge Functions) and logs each one. The cookie `sc_fake=1` points
+both versions of every page at it; `mock.practice('ana')` signs a practice person in and `mock.fresh()`
+puts the seeded data back. Each version is then opened through `/login.html?next=<page>`, as after a real
+sign in, and the requests both versions made are compared too, writes included.
 
 1. Open `/__legacy/<page>`, which is the original page, and save a snapshot.
 2. Open the React page in the same tab and save a second snapshot.
@@ -72,8 +80,8 @@ Status: ✅ in React and verified · ⏳ next · — not started.
 | 3 | `login.html` | 151 | public | All modes compared. | ✅ |
 | 4 | Redirects: `account`, `admin`, `coach`, `marketing`, `va`, `roles/operations-manager` | ~12 each | user / staff | `src/redirects.js`; the 120 cases (every hash and query) send the visitor to the same page as the originals | ✅ |
 | 5 | `paths.html` | 139 | user | Catalog by department. Verified as associate (VA and Marketing tabs) and as admin | ✅ |
-| 6 | `profile.html` | 45 + 426 JS | user (staff with `?id=`) | Reads about 20 tables; prints a report and a certificate. Built; still needs a signed-in comparison | ⏳ |
-| 7 | `settings.html` | 73 + 125 JS + `staff.js` | user (staff sections) | Accounts, teams, assignments, announcements | — |
+| 6 | `profile.html` | 45 + 426 JS | user (staff with `?id=`) | Verified on the practice database: own profile (8 tabs, phone and desktop), a coach on a team member (8 tabs, printed report, certificates), outside the team, an associate asking for someone else. Same requests | ✅ |
+| 7 | `settings.html` | 73 + 125 JS + `staff.js` | user (staff sections) | Accounts, teams, assignments, announcements | ⏳ |
 | 8 | `associates.html` | 60 + `staff.js` 997 | staff | Overview, leaderboard, grading, insights | — |
 | 9 | Course player (`course.js`, `course-kit.js`) and `ai.html` | 1,503 | user | Lesson markup becomes data; Introduction gate | — |
 | 10 | `marketing-training.html` | 1,668 | user | 132 inline handlers (lightbox, filters, copy) | — |
@@ -85,7 +93,17 @@ Status: ✅ in React and verified · ⏳ next · — not started.
 | 16 | AppFolio, DocuSign, Qualia | ~20k–29k each | user | `sim-engine.js`, string-built screens | — |
 | 17 | Role simulations: TC, Listing, PM, CFO, Lead, Admin & Social | 136–8,632 | intro + assigned | **Gerald's files**: move them together with him | — |
 
-## 6. Behaviour kept as it is (found during the analysis)
+## 6. Differences on purpose
+
+- **The React pages render inside `<div id="root">`.** The site's CSS has a few rules for body's direct
+  children; `app/src/root.css` gives them the same effect through `#root` (so far `body.fill`, which keeps the
+  footer at the bottom of short pages).
+- **The simulations carousel on Home updates once the account's data arrives.** The plain page decides
+  "assigned or not" once, when it loads; if the browser had no copy of the account's simulations yet, every
+  simulation looked open until the next reload. After a normal sign in the copy is already there and both
+  versions show the same thing.
+
+## 7. Behaviour kept as it is (found during the analysis)
 
 The goal is "exactly as before", so these stay as they are unless a fix is asked for:
 

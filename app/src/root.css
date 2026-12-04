@@ -1,0 +1,8 @@
+/* The React pages render inside <div id="root">, one level below <body>.
+   The site's own CSS (assets/css) speaks of body's direct children in a few
+   places; these rules give #root's children the same layout. */
+
+/* styles.css: body.fill keeps the footer at the bottom of short pages */
+body.fill > #root { flex: 1 0 auto; display: flex; flex-direction: column; }
+body.fill > #root > main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
+body.fill > #root > .h-foot { flex-shrink: 0; }

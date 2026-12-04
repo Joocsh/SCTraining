@@ -49,6 +49,40 @@ export async function scrollThrough(step = 400, wait = 60) {
   document.querySelectorAll('.rv').forEach((el) => el.classList.add('in'));
   await new Promise((r) => setTimeout(r, 1200));
 }
+/* every state of a page: clicks each element matching the selector in turn (tabs, filters)
+   and saves one snapshot per click, as "<name>:<i>". Compare them with diffEach. */
+export async function each(name, selector, wait = 300) {
+  const n = document.querySelectorAll(selector).length;
+  for (let i = 0; i < n; i++) {
+    document.querySelectorAll(selector)[i].click();
+    await new Promise((r) => setTimeout(r, wait));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    document.querySelectorAll('.rv').forEach((el) => el.classList.add('in'));
+    await new Promise((r) => setTimeout(r, wait));
+    save(name + ':' + i);
+  }
+  return n;
+}
+export function diffEach(a, b, n, max = 6) {
+  const out = {};
+  for (let i = 0; i < n; i++) { const d = diff(a + ':' + i, b + ':' + i, max); out[i] = d.diffs.length ? d : d[a + ':' + i] + ' same'; }
+  return out;
+}
+
+/* the requests a page made to the practice API (dev/fake), as comparable lines */
+export async function requests() {
+  const log = await fetch('/__fake/log').then((r) => r.json());
+  return log.map((e) => [e.method, e.path, e.query, strip(JSON.stringify(e.body || null)).replace(/__legacy\//g, ''), e.status].join(' '));
+}
+/* same requests, ignoring order and the doubled reads React's StrictMode makes in development */
+export function sameRequests(L, R) {
+  const set = (a) => [...new Set(a)].sort();
+  const l = set(L), r = set(R);
+  const writes = (a) => a.filter((x) => !x.startsWith('GET ')).sort();
+  return { onlyLegacy: l.filter((x) => !r.includes(x)), onlyReact: r.filter((x) => !l.includes(x)),
+    writesLegacy: writes(L).length, writesReact: writes(R).length };
+}
+
 /* one call per step, from a page of the dev server: legacy → react → result */
 export async function run(page) {
   const step = sessionStorage.getItem('__cmp_step');

@@ -10,6 +10,15 @@
      const m = await import('/dev/mock.js');
      m.signInAs('associate');   // or 'admin', 'coach', 'fresh' (first visit)
      m.signOut();
+
+   With the practice database (dev/fake: the real schema with practice
+   people, local only), the pages that read live data work too:
+     await m.practice('ana');   // or paula.admin, carlos.coach, ben, cara;
+                                // then open /login.html?next=<page>, which reads
+                                // the profile and moves on, like a real sign in
+     await m.fresh();           // seeded data again and an empty local copy,
+                                // so each version of a page starts the same
+     m.realDatabase();          // back to the real database, signed out
    ══════════════════════════════════════════════════════════ */
 const TOKEN = 'sb-eagpqzqgzzfmmdbyeoau-auth-token';
 const ID = '00000000-0000-4000-8000-00000000d3e0';
@@ -24,9 +33,41 @@ export function signOut() {
   return 'signed out';
 }
 
-export function signInAs(kind = 'associate') {
+function local() {
   if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) throw new Error('demo sessions are for the local dev server only');
+}
+
+export async function practice(person = 'ana') {
+  local();
   signOut();
+  document.cookie = 'sc_fake=1; Path=/';
+  const r = await fetch('/__fake/session/' + encodeURIComponent(person));
+  if (!r.ok) throw new Error('no practice person called ' + person);
+  const s = await r.json();
+  localStorage.setItem(TOKEN, JSON.stringify(s));
+  return 'signed in as ' + s.user.email + ' on the practice database';
+}
+
+/* the practice data as seeded, and nothing cached in this browser but the session and
+   the profile, as right after signing in (login.html reads the profile before it moves on) */
+export async function fresh() {
+  local();
+  await fetch('/__fake/reset', { method: 'POST' });
+  Object.keys(localStorage).forEach((k) => {
+    if (k !== TOKEN && k !== 'scc_profile' && (k.startsWith('scc_') || k.startsWith('sc_') || k.indexOf('__a0000000-') > -1)) localStorage.removeItem(k);
+  });
+  return 'practice data reset';
+}
+
+export function realDatabase() {
+  document.cookie = 'sc_fake=; Path=/; Max-Age=0';
+  return signOut();
+}
+
+export function signInAs(kind = 'associate') {
+  local();
+  signOut();
+  document.cookie = 'sc_fake=; Path=/; Max-Age=0';
   const role = kind === 'admin' ? 'admin' : kind === 'coach' ? 'coach' : 'associate';
   const name = { admin: 'Demo Admin', coach: 'Demo Coach', associate: 'Demo Associate' }[role];
   const far = Math.floor(Date.now() / 1000) + 30 * 24 * 3600;

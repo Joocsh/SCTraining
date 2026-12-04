@@ -41,10 +41,22 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
   '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2', '.pdf': 'application/pdf',
   '.mp4': 'video/mp4', '.ttf': 'font/ttf' };
+/* With the cookie sc_fake=1 (dev/mock.js sets it) every page, plain or React, talks to
+   the practice API in dev/fake instead of the real database, the way nginx points the
+   pages at our server's API with window.SC_BACKEND. */
+const PRACTICE = '<script>if (/(^|; )sc_fake=1/.test(document.cookie)) window.SC_BACKEND = { key: "practice", url: location.origin + "/__fake" };</script>';
+
 function legacyPages() {
   return {
     name: 'sc-legacy-pages',
+    apply: 'serve',
+    transformIndexHtml: (html) => html.replace('<head>', '<head>' + PRACTICE),
     configureServer(server) {
+      server.middlewares.use('/__fake', async (req, res) => {
+        const { handle } = await server.ssrLoadModule(path.join(here, 'dev/fake/rest.js'));
+        req.url = '/__fake' + req.url;
+        handle(req, res).catch((e) => { res.statusCode = 500; res.end(String(e && e.message)); });
+      });
       server.middlewares.use((req, res, next) => {
         let url = decodeURIComponent((req.url || '/').split('?')[0]);
         /* /__legacy/<page>: the plain HTML page, to compare it with its React version */
@@ -57,7 +69,9 @@ function legacyPages() {
         if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
         if (!fs.existsSync(file) && fs.existsSync(file + '.html')) file += '.html';
         if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return next();
-        res.setHeader('Content-Type', MIME[path.extname(file).toLowerCase()] || 'application/octet-stream');
+        const ext = path.extname(file).toLowerCase();
+        res.setHeader('Content-Type', MIME[ext] || 'application/octet-stream');
+        if (ext === '.html') { res.end(fs.readFileSync(file, 'utf8').replace('<head>', '<head>' + PRACTICE)); return; }
         fs.createReadStream(file).pipe(res);
       });
     }
