@@ -10,11 +10,12 @@ const Home = lazy(() => import('./pages/public/Home.jsx'));
 const Login = lazy(() => import('./pages/public/Login.jsx'));
 const Paths = lazy(() => import('./pages/user/Paths.jsx'));
 const Profile = lazy(() => import('./pages/user/Profile.jsx'));
+const Settings = lazy(() => import('./pages/user/Settings.jsx'));
 
 export const COMPONENTS = {
   '/': Home,
   '/index.html': Home,
   '/login.html': Login,
   '/paths.html': Paths,
-  '/profile.html': Profile
+  '/profile.html': Profile, '/settings.html': Settings
 };

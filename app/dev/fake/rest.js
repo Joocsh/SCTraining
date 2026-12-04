@@ -343,8 +343,10 @@ async function edge(db, req, name, body, who) {
     }
     if (await findUser(db, 'lower(email)', email)) return reply({ error: 'An account with this email already exists.' }, 400);
     const id = await db.transaction(async (tx) => {
-      const r = await tx.query("insert into auth.users (email, encrypted_password, raw_user_meta_data) values ($1, $2, jsonb_build_object('full_name', $3::text)) returning id",
-        [email, 'practice:' + password, fullName]);
+      /* predictable ids, so both versions of a page see the same new account */
+      const n = (await tx.query("select count(*)::int as n from auth.users where id::text like 'b0000000-%'")).rows[0].n + 1;
+      const r = await tx.query("insert into auth.users (id, email, encrypted_password, raw_user_meta_data) values ($4::uuid, $1, $2, jsonb_build_object('full_name', $3::text)) returning id",
+        [email, 'practice:' + password, fullName, 'b0000000-0000-4000-8000-' + String(n).padStart(12, '0')]);
       const nid = r.rows[0].id;
       await tx.query('update public.profiles set created_by = $2, must_change_password = true' + (role !== 'associate' ? ', app_role = $3::app_role' : '') + ' where id = $1',
         role !== 'associate' ? [nid, me.id, role] : [nid, me.id]);

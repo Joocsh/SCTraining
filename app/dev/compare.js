@@ -12,7 +12,7 @@
      c.diff('legacy', 'react');   // → [] when they match
    ══════════════════════════════════════════════════════════ */
 function pos(el) { let x = 0, y = 0, e = el; while (e) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
-const strip = (u) => String(u).replace('/__legacy', '').replace('__legacy%2F', '');
+const strip = (u) => String(u).replace(/\/__legacy\//g, '/').replace(/__legacy%2F/g, '');
 
 export function snapshot(root = document.body) {
   const out = [];
@@ -20,7 +20,7 @@ export function snapshot(root = document.body) {
     if (/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(el.tagName) || el.id === 'root') return;
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || !el.getClientRects().length) return;
-    const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
+    const own = strip([...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim());
     const [x, y] = pos(el);
     const cls = [...el.classList].filter((c) => c !== 'in').sort().join('.');
     const href = el.href ? strip(el.href.baseVal !== undefined ? el.href.baseVal : el.href) : '';

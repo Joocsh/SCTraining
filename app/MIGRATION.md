@@ -61,6 +61,9 @@ both versions of every page at it; `mock.practice('ana')` signs a practice perso
 puts the seeded data back. Each version is then opened through `/login.html?next=<page>`, as after a real
 sign in, and the requests both versions made are compared too, writes included.
 
+Interactions are compared with scripted flows (`app/dev/flows`): the same steps run on both versions, with a
+snapshot after each one. Animations are switched off during a flow, so each snapshot shows the settled page.
+
 1. Open `/__legacy/<page>`, which is the original page, and save a snapshot.
 2. Open the React page in the same tab and save a second snapshot.
 3. Diff the two snapshots. They must be equal.
@@ -81,8 +84,8 @@ Status: ✅ in React and verified · ⏳ next · — not started.
 | 4 | Redirects: `account`, `admin`, `coach`, `marketing`, `va`, `roles/operations-manager` | ~12 each | user / staff | `src/redirects.js`; the 120 cases (every hash and query) send the visitor to the same page as the originals | ✅ |
 | 5 | `paths.html` | 139 | user | Catalog by department. Verified as associate (VA and Marketing tabs) and as admin | ✅ |
 | 6 | `profile.html` | 45 + 426 JS | user (staff with `?id=`) | Verified on the practice database: own profile (8 tabs, phone and desktop), a coach on a team member (8 tabs, printed report, certificates), outside the team, an associate asking for someone else. Same requests | ✅ |
-| 7 | `settings.html` | 73 + 125 JS + `staff.js` | user (staff sections) | Accounts, teams, assignments, announcements | ⏳ |
-| 8 | `associates.html` | 60 + `staff.js` 997 | staff | Overview, leaderboard, grading, insights | — |
+| 7 | `settings.html` | 73 + 125 JS + `staff.js` | user (staff sections) | Verified on the practice database at desktop and phone width: the 7 sections as admin; scripted flows as admin (40 steps: search, filters, roles, deactivate, passwords, new account, assign, coach teams with undo, simulations, announcements), coach (8) and associate (9: name, password). Same requests and writes. The staff code is built into `app-assets/s/` | ✅ |
+| 8 | `associates.html` | 60 + `staff.js` 997 | staff | Overview, leaderboard, grading, insights | ⏳ |
 | 9 | Course player (`course.js`, `course-kit.js`) and `ai.html` | 1,503 | user | Lesson markup becomes data; Introduction gate | — |
 | 10 | `marketing-training.html` | 1,668 | user | 132 inline handlers (lightbox, filters, copy) | — |
 | 11 | `va/sop-foundations`, `asana`, `ai-real-estate-ops`, `operations-manager` | 677–3,948 | user | Same player; ops has the "My work" panel | — |
@@ -102,6 +105,10 @@ Status: ✅ in React and verified · ⏳ next · — not started.
   "assigned or not" once, when it loads; if the browser had no copy of the account's simulations yet, every
   simulation looked open until the next reload. After a normal sign in the copy is already there and both
   versions show the same thing.
+
+- **Staff code is only sent to staff.** The plain `staff.js` was sent to any signed-in account; the React staff
+  sections are built into `app-assets/s/`, which the server sends only to admins and coaches. Nothing changes on
+  screen: associates never use that code.
 
 ## 7. Behaviour kept as it is (found during the analysis)
 
