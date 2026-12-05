@@ -10,5 +10,6 @@ export const PAGES = raw.split(/\r?\n/)
 export function isReactPage(href) {
   if (!href || /^(https?:|mailto:|tel:|#)/.test(href)) return false;
   const p = '/' + href.replace(/^\//, '').split(/[?#]/)[0];
-  return PAGES.some((x) => x.path === p);
+  /* a hosted page owns the whole document: links to it load a full page */
+  return PAGES.some((x) => x.path === p && x.access !== 'host');
 }

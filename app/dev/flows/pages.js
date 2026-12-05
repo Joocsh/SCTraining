@@ -6,11 +6,16 @@
      const f = await import('/dev/flows/pages.js');
      f.run('L');   // the flow for this page; the result lands in localStorage __flow_out
    ══════════════════════════════════════════════════════════ */
-import { $, $$, type, click, steady, stepper } from './kit.js';
+import { wait, $, $$, type, click, steady, stepper, settle, railState } from './kit.js';
 
 /* a guide: each section from the rail, the copy buttons, long prompts, the library */
 async function guide(snap) {
-  for (let i = 0; i < $$('.gd-jump').length; i++) { click($$('.gd-jump')[i]); await snap('rail ' + i); }
+  /* a rail jump (made instant by steady): the rail where the page lands is part of the step name,
+     since each snapshot is taken back at the top */
+  for (let i = 0; i < $$('.gd-jump').length; i++) {
+    click($$('.gd-jump')[i]); await wait(300); await settle();
+    await snap('rail ' + i + ' ' + railState());
+  }
   /* the clipboard is refused in a page without focus: the copy falls back as it does then */
   /* the second click waits until the first button is back (1.6 s), so no snapshot lands on that edge */
   for (let i = 0; i < Math.min(2, $$('.gd-copy').length); i++) {

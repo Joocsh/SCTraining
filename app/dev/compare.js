@@ -22,10 +22,15 @@ export function snapshot(root = document.body) {
     if (cs.display === 'none' || !el.getClientRects().length) return;
     const own = strip([...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim());
     const [x, y] = pos(el);
-    const cls = [...el.classList].filter((c) => c !== 'in').sort().join('.');
+    /* the reveal-on-scroll marks depend on when the page was scrolled, not on what it shows */
+    /* a toast hides on its own timer (the same in both versions, 3.2 s in the player): a step can land
+       on that edge, so whether it is still showing is left out; its text and place are compared */
+    const toast = [...el.classList].some((c) => /(^|-)toast$/.test(c));
+    /* (hiding also drops its kind, "bad" or "lock", so only the toast's own class is kept) */
+    const cls = [...el.classList].filter((c) => c !== 'in' && c !== 'gd-in' && (!toast || /(^|-)toast$/.test(c))).sort().join('.');
     const href = el.href ? strip(el.href.baseVal !== undefined ? el.href.baseVal : el.href) : '';
     out.push([el.tagName.toLowerCase() + (cls ? '.' + cls : ''), own, href, Math.round(x), Math.round(y), el.offsetWidth, el.offsetHeight,
-      cs.color, cs.backgroundColor, cs.fontSize, cs.fontWeight, cs.fontFamily.slice(0, 30), cs.opacity,
+      toast ? '' : cs.color, toast ? '' : cs.backgroundColor, cs.fontSize, cs.fontWeight, cs.fontFamily.slice(0, 30), toast ? '' : cs.opacity,
       el.getAttribute('aria-hidden') || '', el.disabled ? 'disabled' : '', el.value !== undefined && el.tagName !== 'BUTTON' && el.tagName !== 'LI' ? String(el.value) : ''].join(' | '));
   });
   return out;
@@ -102,7 +107,9 @@ export async function diffEach(a, b, n, max = 6) {
 /* the requests a page made to the practice API (dev/fake), as comparable lines */
 export async function requests() {
   const log = await fetch('/__fake/log').then((r) => r.json());
-  return log.map((e) => [e.method, e.path, e.query, strip(JSON.stringify(e.body || null)).replace(/__legacy\//g, ''), e.status].join(' '));
+  /* the moment a write happens differs between two runs: times read as TIME */
+  const time = (x) => String(x).replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:?\d\d)?/g, 'TIME');
+  return log.map((e) => [e.method, e.path, time(e.query), time(strip(JSON.stringify(e.body || null)).replace(/__legacy\//g, '')), e.status].join(' '));
 }
 /* same requests, ignoring order and the doubled reads React's StrictMode makes in development */
 export function sameRequests(L, R) {

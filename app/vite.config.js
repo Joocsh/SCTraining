@@ -28,8 +28,11 @@ function readPages() {
 /* where a chunk goes: staff-only code, signed-in code, or public */
 function gateDir(ids) {
   const norm = ids.map((id) => id.replace(/\\/g, '/'));
-  const user = norm.some((id) => id.includes('/src/pages/user/'));
+  /* the hosted test drives and simulations (their HTML read as text) are signed-in pages too */
+  const user = norm.some((id) => id.includes('/src/pages/user/') || /\.html\?raw$/.test(id));
   const staff = norm.some((id) => id.includes('/src/pages/staff/'));
+  /* the app itself (routes, session, the page list) is loaded on every page, public ones too */
+  if (norm.some((id) => id.endsWith('/src/App.jsx'))) return 'app-assets/';
   if (user) return 'app-assets/u/';      /* shared with a signed-in page: any session may load it */
   if (staff) return 'app-assets/s/';
   return 'app-assets/';

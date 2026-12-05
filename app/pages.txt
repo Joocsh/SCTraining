@@ -3,6 +3,8 @@
 #   user    a signed-in account (any role)
 #   intro   a signed-in account that has finished the Introduction
 #   staff   an admin or a coach
+#   host    a signed-in account; the page is its original HTML file, built by the app
+#           (src/pages/user/host), whose own scripts check the session as before
 # Every path not listed is still the plain HTML page in the repo root.
 # The web server (deploy/web-conf.sh) and the dev server both read this file;
 # src/routes.jsx maps each path to its page.
@@ -33,6 +35,21 @@
 /guides/persuasion-skill-claude.html user
 /guides/review-interview-bot.html user
 /guides/room-to-reel-video.html user
+# test drives and role simulations: their original files, hosted (src/pages/user/host)
+/testdrive-followupboss.html          host
+/testdrive-propertymanager.html       host
+/testdrive-sierra.html                host
+/testdrive-turbotenant.html           host
+/QuickBooks/testdrive-quickbooks.html host
+/AppFolio/testdrive-appfolio.html     host
+/Docusign/testdrive-docusign.html     host
+/Quialia/testdrive-qualia.html        host
+/roles/transaction-coordinator.html   host
+/roles/listing-coordinator.html       host
+/roles/property-manager.html          host
+/roles/cfo-bookkeeper.html            host
+/roles/lead-manager.html              host
+/roles/admin-social.html              host
 # old addresses that send the visitor on (src/redirects.js)
 /account.html                   user
 /admin.html                     staff
