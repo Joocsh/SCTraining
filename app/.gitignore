@@ -4,3 +4,4 @@ dist/
 dev/built/results/
 dev/built/flows.json
 dev/built/results-prev/
+dev/built/results-hosted/

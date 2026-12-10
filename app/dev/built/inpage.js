@@ -66,8 +66,11 @@
   R.addEL.call(window, 'error', (e) => { if (e.message) T.errors.push('error ' + clean(e.message)); else if (e.target && e.target !== window) T.errors.push('not loaded ' + clean(e.target.src || e.target.href || e.target.tagName)); }, true);
   R.addEL.call(window, 'unhandledrejection', (e) => T.errors.push('rejected ' + clean((e.reason && e.reason.message) || e.reason)));
   const ce = console.error; console.error = (...a) => { T.errors.push('console ' + clean(a.join(' '))); ce.apply(console, a); };
-  const clicky = new WeakSet(), drops = new WeakSet(), moves = new WeakSet();
+  const clicky = new WeakSet(), drops = new WeakSet(), moves = new WeakSet(), rclick = new WeakSet();
+  /* React listens once on its root for every event: that root is not a control */
+  const reactRoot = (el) => Object.keys(el).some((k) => k.startsWith('_reactListening'));
   EventTarget.prototype.addEventListener = function (type, fn, o) {
+    if (this instanceof Element && reactRoot(this)) return R.addEL.call(this, type, fn, o);
     if (/^(click|mousedown|pointerdown|mouseup|pointerup|touchstart)$/.test(type) && this instanceof Element) clicky.add(this);
     if (type === 'drop' && this instanceof Element) drops.add(this);
     if ((type === 'mousedown' || type === 'pointerdown') && this instanceof Element) moves.add(this);
@@ -94,7 +97,9 @@
   const STATE = /^(active|on|off|open|opened|sel|selected|current|show|shown|visible|hover|focus|focused|checked|done|in|expanded|collapsed|hide|hidden|disabled|ok|bad|good|wrong|right|error|is-\w+|has-\w+|pulse|td-tour-\w+|tour-\w+)$/;
   const own = (el) => (typeof el.className === 'string' ? el.className : (el.getAttribute('class') || '')).split(/\s+/).filter((c) => c && !STATE.test(c)).join('.');
   const part = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (own(el) ? '.' + own(el) : '');
-  function where(el) { const out = []; let e = el.parentElement; while (e && e !== document.body && out.length < 4) { out.push(part(e)); e = e.parentElement; } return out.reverse().join('>'); }
+  /* the React app's mount point stands where <body> was: it is not part of an element's place */
+  const isRoot = (e) => e.id === 'root' && e.parentElement === document.body;
+  function where(el) { const out = []; let e = el.parentElement; while (e && e !== document.body && !isRoot(e) && out.length < 4) { out.push(part(e)); e = e.parentElement; } return out.reverse().join('>'); }
   const noNum = (s) => s.replace(/\d+/g, '0');
   function shown(el) {
     const r = el.getBoundingClientRect();
@@ -102,24 +107,43 @@
     return el.checkVisibility ? el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true }) : true;
   }
   function nameOf(el, kind) {
-    const attrs = [...el.attributes].filter((a) => /^(onclick|data-[\w-]+|name|href|aria-label|title|for|value|placeholder|type)$/.test(a.name) && !(a.name === 'value' && kind === 'fill')).map((a) => a.name + '=' + a.value.replace(location.origin, '').slice(0, 90)).join(' ');
-    const text = kind === 'fill' ? '' : (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    /* (the onclick code is left out: a React page has none, its handlers are props) */
+    const attrs = [...el.attributes].filter((a) => /^(data-[\w-]+|name|href|aria-label|title|for|value|placeholder|type)$/.test(a.name) && !(a.name === 'value' && kind === 'fill')).map((a) => a.name + '=' + a.value.replace(location.origin, '').slice(0, 90)).join(' ');
+    /* the text as shown: the line breaks of a template between blocks do not count (a React page has none) */
+    const text = kind === 'fill' ? '' : (el.innerText !== undefined ? el.innerText : el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
     return { sig: kind + ' ' + where(el) + '>' + part(el) + ' [' + attrs + '] ' + text,
-      tmpl: kind + ' ' + noNum(where(el)) + '>' + noNum(part(el)) + ' [' + [...el.attributes].filter((a) => a.name === 'onclick').map((a) => a.value.replace(/(['"]).*?\1/g, "''").replace(/\d+/g, '0')).join('') + ']' };
+      tmpl: kind + ' ' + noNum(where(el)) + '>' + noNum(part(el)) };
   }
+  /* A React page has no onclick attributes: its handlers are props on the element. An onClick
+     prop counts as the plain page's onclick, the others as the listeners the plain page added. */
+  function reactHandlers() {
+    for (const el of document.body.querySelectorAll('*')) {
+      const k = Object.keys(el).find((x) => x.startsWith('__reactProps$'));
+      const pr = k && el[k];
+      if (!pr) continue;
+      if (pr.onClick) rclick.add(el);
+      if (pr.onMouseDown || pr.onPointerDown || pr.onMouseUp || pr.onPointerUp || pr.onTouchStart) clicky.add(el);
+      if (pr.onDrop) drops.add(el);
+      if (pr.onMouseDown || pr.onPointerDown) moves.add(el);
+    }
+  }
+  const onclick = (el) => !!(el.onclick || rclick.has(el));
+  const ctlInside = (el) => !!el.querySelector('button,a[href],[onclick],input,select') || [...el.querySelectorAll('*')].some((x) => rclick.has(x));
+  const ctlAround = (el) => { for (let e = el; e; e = e.parentElement) { if (e.matches('button,a[href],label,[onclick]') || rclick.has(e)) return true; } return false; };
   function list() {
+    reactHandlers();
     const out = [], found = new Set(), n = {};
     for (const el of document.body.querySelectorAll('*')) {
-      if (/^(SCRIPT|STYLE|OPTION|OPTGROUP|svg|path|BR)$/.test(el.tagName) || el.closest('svg') && el.tagName !== 'svg' && !el.onclick && !clicky.has(el)) continue;
+      if (isRoot(el) || /^(SCRIPT|STYLE|OPTION|OPTGROUP|svg|path|BR)$/.test(el.tagName) || el.closest('svg') && el.tagName !== 'svg' && !onclick(el) && !clicky.has(el)) continue;
       let kind = null;
       if (el.matches(FILL)) kind = 'fill';
       else if (el.tagName === 'SELECT') kind = 'pick';
-      else if (el.matches(NATIVE) || el.onclick) kind = 'click';
+      else if (el.matches(NATIVE) || onclick(el)) kind = 'click';
       else {
         const p = el.parentElement;
         const ptr = getComputedStyle(el).cursor === 'pointer' && (!p || getComputedStyle(p).cursor !== 'pointer');
-        if (ptr && !el.closest('button,a[href],label,[onclick]')) kind = 'click';
-        else if (clicky.has(el) && !el.querySelector('button,a[href],[onclick],input,select')) kind = 'click';
+        if (ptr && !ctlAround(el)) kind = 'click';
+        else if (clicky.has(el) && !ctlInside(el)) kind = 'click';
       }
       if (!kind || el.disabled || el.readOnly || !shown(el)) continue;
       const add1 = (extra) => { const { sig, tmpl } = nameOf(el, kind); let s = sig + (extra || ''); n[s] = (n[s] || 0) + 1; if (n[s] > 1) s += ' §' + n[s]; out.push({ key: s, tmpl, el, opt: extra }); };
@@ -135,7 +159,7 @@
     /* every card that can be dragged, to every place it can be dropped */
     const cards = [...document.querySelectorAll('[draggable=true]')].filter(shown).slice(0, 14);
     if (cards.length) {
-      const places = [...document.body.querySelectorAll('*')].filter((el) => drops.has(el) || el.ondrop || /(^|[-_ ])(drop|dropzone|zone|slot|bucket|column|col)([-_ ]|$)/i.test(typeof el.className === 'string' ? el.className : '')).filter((el) => shown(el) && !cards.includes(el)).slice(0, 14);
+      const places = [...document.body.querySelectorAll('*')].filter((el) => drops.has(el) || el.ondrop || /(^|[-_ ])(drop|dropzone|zone|slot|bucket|column|col)([-_ ]|$)/i.test(typeof el.className === 'string' ? el.className : '')).filter((el) => shown(el) && !cards.includes(el)).slice(0, 24);
       for (const c of cards) for (const d of places) { if (d.contains(c) && !drops.has(d) && !d.ondrop) continue; const a = name1(c, 'drag'), b = name1(d, 'drag'); put('drag ' + a.sig + ' ⇒ ' + b.sig, 'drag ' + a.tmpl + ' ⇒ ' + b.tmpl, c, { to: d }); }
     }
     return out;

@@ -937,7 +937,7 @@ function sendCompose(){
   closeCompose();
   if(composeKind==='employer' && S.mission===6){ S._sentEmp=true; toast('Employer Verification Questionnaire sent. &#10003;'); addScore(8); return checkM7(); }
   if(composeKind==='landlord' && S.mission===6){ S._sentLl=true; toast('Landlord Interview Questionnaire sent. &#10003;'); addScore(8); return checkM7(); }
-  if(composeKind==='vendor' && S.mission===11 && S.woStep===2) return sentVendorWO();
+  if(composeKind==='vendor' && S.mission===10 && S.woStep===2) return sentVendorWO();
   if(composeKind==='denial' && S.mission===8) return sentDenial();
   toast('Email sent.');
 }
@@ -1119,7 +1119,7 @@ function doneScreening(){
 
 /* ================= COMPARE VIEW ================= */
 function vCompare(){
-  const locked=!S.compareDone && S.mission<8;
+  const locked=!S.compareDone && S.mission<7;
   const rows=[
     ['Verified monthly income','$5,910','$4,650','$3,780',['good','good','bad']],
     ['Income &divide; rent ($1,275)','4.6&times;','3.6&times;','2.96&times; (below 3&times;)',['good','good','bad']],
@@ -1172,6 +1172,7 @@ function pickWinner(id){
     'Close — Esteban reviews your package, but the IRP authority table is explicit: final approval on ALL tenant applications sits with the Owner (Level 3). You recommend; you never approve.',
     ()=>{
       S.winner=id; S.compareDone=true;
+      CARDS.forEach(c=>{ c.locked=false; });   // every applicant can now be moved on the board
       const w=card(id);
       w.log.unshift({t:'Recommended to Esteban &rarr; Owner approved',d:'Day 7',b:'Approval package: comparison sheet + reports + references.'});
       completeMissionAndAdvance('Owner approved <b>'+w.nm+'</b>. Close the pipeline on the board: winner &rarr; Make a Lease, the rest &rarr; No go.');

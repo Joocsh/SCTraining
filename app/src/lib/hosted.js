@@ -4,6 +4,7 @@
    page that is opened is loaded. */
 const FILES = import.meta.glob([
   '../../../testdrive-*.html',
+  '!../../../testdrive-propertymanager.html',   /* in React now: pages/user/testdrives */
   '../../../QuickBooks/testdrive-quickbooks.html',
   '../../../AppFolio/testdrive-appfolio.html',
   '../../../Docusign/testdrive-docusign.html',

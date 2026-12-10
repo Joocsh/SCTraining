@@ -114,7 +114,10 @@ async function run(job, ch, OL, OR) {
     const w = (l) => l.filter((x) => !x.startsWith('GET ')).length;
     res.requests = res.requests || { writesPlain: 0, writesReact: 0 };
     res.requests.writesPlain += w(la); res.requests.writesReact += w(lb);
-    const xa = sa.filter((x) => !sb.includes(x)), xb = sb.filter((x) => !sa.includes(x));
+    /* a page rewritten in React reads the account when it starts (the app's session: who it is, its courses and
+       simulations); the plain test drive read nothing. Those three reads are not a difference of the page. */
+    const SESSION = /^GET \/rest\/v1\/(profiles|my_courses|my_simulations) /;
+    const xa = sa.filter((x) => !sb.includes(x)), xb = sb.filter((x) => !sa.includes(x) && !SESSION.test(x));
     if (xa.length || xb.length) diff('requests', 'part ' + res.starts, xa.slice(0, 4).map((x) => x.slice(0, 400)), xb.slice(0, 4).map((x) => x.slice(0, 400)));
   }
   async function act(key, forced) {

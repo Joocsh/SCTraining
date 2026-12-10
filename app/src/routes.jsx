@@ -23,6 +23,7 @@ const AiLab = lazy(() => import('./pages/user/static/AiLab.jsx'));
 const StudyGuide = lazy(() => import('./pages/user/static/StudyGuide.jsx'));
 const Mls = lazy(() => import('./pages/user/static/Mls.jsx'));
 const Simulator = lazy(() => import('./pages/user/static/Simulator.jsx'));
+const TdPropertyManager = lazy(() => import('./pages/user/testdrives/PropertyManager.jsx'));
 
 export const COMPONENTS = {
   '/': Home,
@@ -40,7 +41,10 @@ export const COMPONENTS = {
   '/ai-lab.html': AiLab,
   '/study-guide.html': StudyGuide,
   '/mls.html': Mls,
-  '/simulator.html': Simulator
+  '/simulator.html': Simulator,
+  '/testdrive-propertymanager.html': TdPropertyManager
 };
+/* pages that do not become the account's "last page": the test drives never recorded it */
+export const FORGET = new Set(['/testdrive-propertymanager.html']);
 /* the AI Lab guides, one route each */
 GUIDES.forEach((name) => { COMPONENTS['/guides/' + name + '.html'] = guide(name); });

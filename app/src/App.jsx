@@ -9,7 +9,7 @@ import { Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { SessionProvider, useSession } from './lib/session.jsx';
 import { PAGES } from './lib/pages.js';
-import { COMPONENTS } from './routes.jsx';
+import { COMPONENTS, FORGET } from './routes.jsx';
 import { REDIRECTS } from './redirects.js';
 import { isReactPage } from './lib/pages.js';
 import { currentUser, isIntroDone, isStaff, loginUrl, pagePath, setLastPage } from './lib/core.js';
@@ -54,7 +54,7 @@ export default function App() {
           <Routes>
             {PAGES.filter((p) => COMPONENTS[p.path]).map((p) => {
               const C = COMPONENTS[p.path];
-              return <Route key={p.path} path={p.path} element={<Guard access={p.access}><C /></Guard>} />;
+              return <Route key={p.path} path={p.path} element={<Guard access={p.access} remember={!FORGET.has(p.path)}><C /></Guard>} />;
             })}
             {PAGES.filter((p) => REDIRECTS[p.path]).map((p) => (
               <Route key={p.path} path={p.path} element={<Guard access={p.access} remember={false}><Redirect {...REDIRECTS[p.path]} /></Guard>} />
