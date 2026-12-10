@@ -75,6 +75,9 @@ async function place(node, parent, before, later) {
 }
 
 export async function build(html) {
+  /* the app's own empty page finishes first: its load event must not reach the hosted page's
+     scripts, which get theirs at the end (a script waiting for load would run twice) */
+  if (document.readyState !== 'complete') await new Promise((res) => { window.addEventListener('load', res, { once: true }); });
   /* a file saved with a byte order mark: the browser drops it when it reads the file, so do the same */
   const doc = new DOMParser().parseFromString(html.replace(/^\uFEFF/, ''), 'text/html');
   /* the app's own mount point and module script are not part of the page */

@@ -28,7 +28,9 @@ const DRAFT_STORES = { 'ai-ops': 'sc_va_ai_re_ops__', ops: 'sc_va_ops__' };
 export function read(k, fb) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fb : v; } catch (e) { return fb; } }
 export function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } }
 
-export const sb = createClient(API, KEY, { auth: { storageKey: TOKEN, persistSession: true, autoRefreshToken: true } });
+/* realtime vsn: the live notifications speak the protocol the plain pages speak (supabase-js 2.45);
+   this newer library would ask for 2.0.0, which an older server does not answer */
+export const sb = createClient(API, KEY, { auth: { storageKey: TOKEN, persistSession: true, autoRefreshToken: true }, realtime: { vsn: '1.0.0' } });
 
 export function uid() { const s = read(TOKEN, null); return s && s.user ? s.user.id : null; }
 

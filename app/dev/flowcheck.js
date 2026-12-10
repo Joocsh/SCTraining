@@ -65,7 +65,7 @@ export const CASES = [
 
 /* the last step saved under this prefix (compare.js keeps them in IndexedDB "__cmp") */
 async function lastStep(prefix) {
-  const db = await new Promise((r) => { const q = indexedDB.open('__cmp', 1); q.onsuccess = () => r(q.result); q.onerror = () => r(null); });
+  const db = await new Promise((r) => { const q = indexedDB.open('__cmp', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); });
   if (!db) return -1;
   const st = [...db.objectStoreNames][0];
   const keys = await new Promise((r) => { const q = db.transaction(st).objectStore(st).getAllKeys(); q.onsuccess = () => r(q.result); q.onerror = () => r([]); });
@@ -74,7 +74,7 @@ async function lastStep(prefix) {
 }
 /* forget an earlier run's steps under this prefix */
 async function clearSteps(prefix) {
-  const db = await new Promise((r) => { const q = indexedDB.open('__cmp', 1); q.onsuccess = () => r(q.result); q.onerror = () => r(null); });
+  const db = await new Promise((r) => { const q = indexedDB.open('__cmp', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); });
   if (!db) return;
   const st = [...db.objectStoreNames][0];
   await new Promise((r) => {

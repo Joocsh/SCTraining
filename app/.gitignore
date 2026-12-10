@@ -1,2 +1,6 @@
 node_modules/
 dist/
+# results of the built-site checks (dev/built), rerun to get them
+dev/built/results/
+dev/built/flows.json
+dev/built/results-prev/

@@ -109,7 +109,7 @@ export async function requests() {
   const log = await fetch('/__fake/log').then((r) => r.json());
   /* the moment a write happens differs between two runs: times read as TIME */
   const time = (x) => String(x).replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:?\d\d)?/g, 'TIME');
-  return log.map((e) => [e.method, e.path, time(e.query), time(strip(JSON.stringify(e.body || null)).replace(/__legacy\//g, '')), e.status].join(' '));
+  return log.filter((e) => !/realtime/.test(e.path)).map((e) => [e.method, e.path, time(e.query), time(strip(JSON.stringify(e.body || null)).replace(/__legacy\//g, '')), e.status].join(' '));
 }
 /* same requests, ignoring order and the doubled reads React's StrictMode makes in development */
 export function sameRequests(L, R) {

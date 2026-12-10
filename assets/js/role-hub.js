@@ -220,7 +220,14 @@
     });
 
     /* a simulator that restores itself after a reload keeps the screen */
-    setTimeout(function () { if (!anyOpen()) on(); }, C.kind === 'panels' ? 60 : 0);
+    setTimeout(function () {
+      if (anyOpen()) return;
+      /* the database may answer before this first drawing: "Continue where you left off?"
+         (sim-resume.js) is already up, and drawing the hub would erase it */
+      var card = document.querySelector('.sr-card');
+      on();
+      if (card) hub.appendChild(card);
+    }, C.kind === 'panels' ? 60 : 0);
   }
 
   /* role-shell builds its rail on DOMContentLoaded; run after it */
