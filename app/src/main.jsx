@@ -2,9 +2,6 @@ import { PAGES } from './lib/pages.js';
 import { HOSTED, host } from './lib/hosted.js';
 import './root.css';
 
-/* A test drive or a role simulation (access "host" in pages.txt) is its original
-   page, built from its file: nothing of the app runs there, so the page's own
-   scripts check the session and talk to the database exactly as before. */
 /* The code of the next page could not be loaded: the session ended while the tab was open (the server
    refuses the code of signed-in pages), or the site was updated and that file is gone. Load the address
    again, as the plain pages always did: the server sends the new page, or the sign in. At most once
@@ -17,6 +14,9 @@ window.addEventListener('vite:preloadError', () => {
   window.location.reload();
 });
 
+/* A test drive or a role simulation (access "host" in pages.txt) is its original
+   page, built from its file: nothing of the app runs there, so the page's own
+   scripts check the session and talk to the database exactly as before. */
 const here = PAGES.find((p) => p.path === window.location.pathname);
 if (here && here.access === 'host' && HOSTED[here.path]) {
   host(here.path);

@@ -121,6 +121,16 @@ the same way, so both versions are opened like a person would, in headless Chrom
   step. `show.mjs` prints what differed. 30 runs (15 pages, desktop and phone), about 120,000 actions on 39,500
   different controls.
 
+**With a real account (December 10, 2026).** The development server, pointed at the real database, signed in
+as an admin (the person signed in themselves). Each page was opened as the plain page and as the React page in
+the same browser and their text compared once loaded: the 48 user and staff addresses at desktop width (every
+tab of Associates, Settings and Profile, a profile of two associates, the courses, guides and pages that only
+redirect), 10 of them at phone width, and the 14 test drives and simulations. All the same, but for things that
+are not the page: "Last sign in 4 min ago" read a minute later; events with the very same time (trainings
+assigned together) come from the database in any order, on both versions alike; and Qualia's welcome shows
+only to the first of the two pages opened, because the first one saves that it was seen. Live notifications
+connect to the real server with the plain pages' protocol (`vsn 1.0.0`) and the account's channel joins.
+
 What the explorer found was fixed (section 6, "Found by testing the compiled site"). What is left differs
 because of the test itself, never in what the page shows or saves:
 - a label counted from the time the page opened ("86m" against "87m" in QuickBooks), because the two pages did
