@@ -5,6 +5,7 @@
 const FILES = import.meta.glob([
   '../../../testdrive-*.html',
   '!../../../testdrive-propertymanager.html',   /* in React now: pages/user/testdrives */
+  '!../../../testdrive-sierra.html',
   '../../../QuickBooks/testdrive-quickbooks.html',
   '../../../AppFolio/testdrive-appfolio.html',
   '../../../Docusign/testdrive-docusign.html',

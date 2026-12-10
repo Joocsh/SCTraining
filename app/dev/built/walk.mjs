@@ -8,7 +8,7 @@
    after each one the whole page, what it saved in the browser, where a click
    would go and the messages must be the same, and so must the controls.
    A step is  'pattern'  or  ['pattern', ms]  (then let the clock run ms more),
-   or  { wait: ms }. Results: dev/built/results/walk-<name>-<size>.json
+   or  { wait: ms },  or  { do: 'pattern', value: 'what to type' };  a pattern starting with ? may be missing. Results: dev/built/results/walk-<name>-<size>.json
    ══════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,9 +67,14 @@ for (const size of sizes) for (const [wname, steps] of Object.entries(walks).fil
   for (const st of steps) {
     res.steps++;
     if (st && st.wait) { await BOTH(L.eval('__t.settle(' + st.wait + ')'), R.eval('__t.settle(' + st.wait + ')')); keys = await check('wait ' + st.wait); continue; }
-    const [pat, ms] = Array.isArray(st) ? st : [st, 0];
-    const re = new RegExp(pat, 'i');
+    /* { do: 'fill …', value: '5' }: fill that field with this value */
+    if (st && st.do) { await BOTH(L.eval('__t.value = ' + JSON.stringify(st.value)), R.eval('__t.value = ' + JSON.stringify(st.value))); }
+    const [pat, ms] = Array.isArray(st) ? st : st && st.do ? [st.do, st.ms || 0] : [st, 0];
+    /* '?pattern': a step that one width does not have (both versions must agree on that) */
+    const optional = pat.startsWith('?');
+    const re = new RegExp(optional ? pat.slice(1) : pat, 'i');
     const key = keys.find((k) => re.test(k));
+    if (!key && optional) { res.trace.push('(skipped) ' + pat); continue; }
     if (!key) { res.stuck = { step: res.steps, pattern: pat, controls: keys }; break; }
     res.trace.push(key.slice(0, 160));
     const [a, b] = await BOTH(L.eval('__t.act(' + JSON.stringify(key) + ')'), R.eval('__t.act(' + JSON.stringify(key) + ')'));

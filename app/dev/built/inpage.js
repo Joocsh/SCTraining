@@ -108,7 +108,8 @@
   }
   function nameOf(el, kind) {
     /* (the onclick code is left out: a React page has none, its handlers are props) */
-    const attrs = [...el.attributes].filter((a) => /^(data-[\w-]+|name|href|aria-label|title|for|value|placeholder|type)$/.test(a.name) && !(a.name === 'value' && kind === 'fill')).map((a) => a.name + '=' + a.value.replace(location.origin, '').slice(0, 90)).join(' ');
+    /* (in name order: React sets some attributes, like an input's type, after the others) */
+    const attrs = [...el.attributes].sort((x, y) => (x.name < y.name ? -1 : x.name > y.name ? 1 : 0)).filter((a) => /^(data-[\w-]+|name|href|aria-label|title|for|value|placeholder|type)$/.test(a.name) && !(a.name === 'value' && kind === 'fill')).map((a) => a.name + '=' + a.value.replace(location.origin, '').slice(0, 90)).join(' ');
     /* the text as shown: the line breaks of a template between blocks do not count (a React page has none) */
     const text = kind === 'fill' ? '' : (el.innerText !== undefined ? el.innerText : el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
     return { sig: kind + ' ' + where(el) + '>' + part(el) + ' [' + attrs + '] ' + text,
@@ -199,7 +200,7 @@
     } else if (key.startsWith('fill ')) {
       el.focus();
       if (el.isContentEditable) { el.textContent = 'Practice text'; ev(el, 'input'); }
-      else { setv(el, FILLS[el.type] || 'Practice text'); ev(el, 'input'); ev(el, 'change'); el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'x' }));
+      else { setv(el, T.value != null ? String(T.value) : FILLS[el.type] || 'Practice text'); T.value = null; ev(el, 'input'); ev(el, 'change'); el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'x' }));
         await T.settle(400);
         if (el.isConnected && el.tagName === 'INPUT') for (const t of ['keydown', 'keypress', 'keyup']) el.dispatchEvent(new KeyboardEvent(t, { bubbles: true, cancelable: true, key: 'Enter', code: 'Enter', keyCode: 13, which: 13 })); }
     } else if (x.opt) { setv(el, x.opt.slice(2)); ev(el, 'input'); ev(el, 'change'); }

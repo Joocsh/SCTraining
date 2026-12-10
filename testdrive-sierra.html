@@ -1778,7 +1778,8 @@ function moveToPond(pondId, selectEl){
   pond.leads.push({id:'p'+Date.now(), name:l.name, source:l.source, state:'Not Working', agent:null});
   toast(`✓ ${l.name} moved to ${pond.name}`);
   if(selectEl) selectEl.value = '';
-  if(currentStop===6 && l.id===1 && pondId==='unclaimed') markTask('moveToPond');
+  // (any stop: his record is only shown at stops 3 and 4, so the Stop 6 task could not be done)
+  if(l.id===1 && pondId==='unclaimed') markTask('moveToPond');
   renderCoach();
 }
 

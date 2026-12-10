@@ -38,7 +38,7 @@
 # test drives and role simulations: their original files, hosted (src/pages/user/host)
 /testdrive-followupboss.html          host
 /testdrive-propertymanager.html       user
-/testdrive-sierra.html                host
+/testdrive-sierra.html                user
 /testdrive-turbotenant.html           host
 /QuickBooks/testdrive-quickbooks.html host
 /AppFolio/testdrive-appfolio.html     host
