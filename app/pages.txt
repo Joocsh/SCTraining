@@ -39,7 +39,7 @@
 /testdrive-followupboss.html          host
 /testdrive-propertymanager.html       user
 /testdrive-sierra.html                user
-/testdrive-turbotenant.html           host
+/testdrive-turbotenant.html           user
 /QuickBooks/testdrive-quickbooks.html host
 /AppFolio/testdrive-appfolio.html     host
 /Docusign/testdrive-docusign.html     host

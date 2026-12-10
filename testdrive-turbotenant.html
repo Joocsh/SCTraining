@@ -1214,7 +1214,7 @@ function openRecordPayment(id){
     </div>
     <div class="fld"><label>How did they pay?</label>
       <div class="paymethod-grid">
-        ${['Check|&#128221;','Cash|&#128181;','Venmo|<b style=&quot;color:#3D95CE&quot;>V</b>','Zelle|<b style=&quot;color:#6D1ED4&quot;>Z</b>','Cash App|<b style=&quot;color:#00C244&quot;>$</b>','PayPal|<b style=&quot;color:#003087&quot;>P</b>','Section 8|&#128196;','Other|$'].map((m,i)=>{const [lb,ic]=m.split('|');return `<div class="pm" data-i="${i}" onclick="[...this.parentNode.children].forEach(x=>x.classList.remove('on')); this.classList.add('on'); rpMethod='${lb}'"><span class="rad"></span><div class="ic">${ic}</div><div class="lb">${lb}</div></div>`;}).join('')}
+        ${['Check|&#128221;','Cash|&#128181;','Venmo|<b style="color:#3D95CE">V</b>','Zelle|<b style="color:#6D1ED4">Z</b>','Cash App|<b style="color:#00C244">$</b>','PayPal|<b style="color:#003087">P</b>','Section 8|&#128196;','Other|$'].map((m,i)=>{const [lb,ic]=m.split('|');return `<div class="pm" data-i="${i}" onclick="[...this.parentNode.children].forEach(x=>x.classList.remove('on')); this.classList.add('on'); rpMethod='${lb}'"><span class="rad"></span><div class="ic">${ic}</div><div class="lb">${lb}</div></div>`;}).join('')}
       </div>
     </div>
     <div class="fld"><label>Date Paid</label><input type="date" id="rpDate"></div>
@@ -1337,13 +1337,14 @@ function maintDetail(){
 const AI_ANSWERS = {
   'Should I DIY or hire someone?':'For a systemic cooling failure, hire a licensed HVAC technician. Refrigerant handling requires EPA certification, and compressor or coil diagnostics need specialized gauges. DIY here risks voiding equipment warranties.',
   'What type of contractor do I need?':'You need a licensed HVAC technician (residential air conditioning). If ductwork imbalance is confirmed, some HVAC companies also perform duct sealing and balancing in the same visit.',
-  'What&rsquo;s the estimated cost?':'Typical ranges: diagnostic visit $75–$150; refrigerant recharge $200–$500; capacitor or contactor $150–$400; compressor replacement $1,200–$2,800. Hampton, VA rates trend near the national average.',
+  'What’s the estimated cost?':'Typical ranges: diagnostic visit $75–$150; refrigerant recharge $200–$500; capacitor or contactor $150–$400; compressor replacement $1,200–$2,800. Hampton, VA rates trend near the national average.',
   'Ask my tenant for details':'Draft sent to your Messages: “Hi! To help our HVAC tech prepare — is the outdoor unit running and the fan spinning? Any ice on the copper lines? When did the cooling issue start?”',
   'Help me find a contractor':'I recommend starting with the Thumbtack card above — it pre-filters Central AC repair specialists serving Hampton with 4.9 average ratings.',
   'Help me draft a work order':'Draft ready: “AC not cooling; thermostat 72°F but indoor temp ~80°F on both floors, upstairs worse. Inspect refrigerant, compressor, coils, airflow and condensate. Tenant’s adult daughter available for access. Please confirm appointment window.”'
 };
 function aiAnswer(btn){
-  const q = btn.textContent.trim();
+  // (the chip's own words, without its ◆ mark: the whole text never matched an answer)
+  const q = btn.lastChild.textContent.trim();
   const out = $('aiOut');
   out.innerHTML = `<div style="background:#fff;border-radius:9px;padding:12px 15px;margin-top:14px;box-shadow:0 1px 5px rgba(10,30,50,.1)"><b style="font-size:12.5px">${q}</b><p style="margin-top:6px">${AI_ANSWERS[q]||'Let me look into that for you.'}</p></div>`;
   out.scrollIntoView({behavior:'smooth', block:'nearest'});
@@ -1532,7 +1533,7 @@ function leadDetail(){
       </div>
     </div>
     <div class="rgt">
-      <button class="btn outline" onclick="${isArch?`unarchiveLead(${l.id}); currentLead=null;`:`archiveLead(${l.id}); currentLead=null;`}">${isArch?'Unarchive Lead':'Archive Lead'}</button>
+      <button class="btn outline" onclick="${isArch?`currentLead=null; unarchiveLead(${l.id});`:`currentLead=null; archiveLead(${l.id});`}">${isArch?'Unarchive Lead':'Archive Lead'}</button>
       <button class="btn primary" onclick="openInvite('${l.nm}')">Invite to Apply</button>
     </div>
   </div>

@@ -25,6 +25,7 @@ const Mls = lazy(() => import('./pages/user/static/Mls.jsx'));
 const Simulator = lazy(() => import('./pages/user/static/Simulator.jsx'));
 const TdPropertyManager = lazy(() => import('./pages/user/testdrives/PropertyManager.jsx'));
 const TdSierra = lazy(() => import('./pages/user/testdrives/Sierra.jsx'));
+const TdTurboTenant = lazy(() => import('./pages/user/testdrives/TurboTenant.jsx'));
 
 export const COMPONENTS = {
   '/': Home,
@@ -44,9 +45,10 @@ export const COMPONENTS = {
   '/mls.html': Mls,
   '/simulator.html': Simulator,
   '/testdrive-propertymanager.html': TdPropertyManager,
-  '/testdrive-sierra.html': TdSierra
+  '/testdrive-sierra.html': TdSierra,
+  '/testdrive-turbotenant.html': TdTurboTenant
 };
 /* pages that do not become the account's "last page": the test drives never recorded it */
-export const FORGET = new Set(['/testdrive-propertymanager.html', '/testdrive-sierra.html']);
+export const FORGET = new Set(['/testdrive-propertymanager.html', '/testdrive-sierra.html', '/testdrive-turbotenant.html']);
 /* the AI Lab guides, one route each */
 GUIDES.forEach((name) => { COMPONENTS['/guides/' + name + '.html'] = guide(name); });
