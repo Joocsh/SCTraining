@@ -14,7 +14,9 @@ const FILES = import.meta.glob([
   '../../../Quialia/testdrive-qualia.html',
   '../../../roles/*.html',
   '!../../../roles/admin-social.html',   /* in React now: pages/user/roles */
-  '!../../../roles/cfo-bookkeeper.html'
+  '!../../../roles/cfo-bookkeeper.html',
+  '!../../../roles/property-manager.html',
+  '!../../../roles/lead-manager.html'
 ], { query: '?raw', import: 'default' });
 
 /* the page's address → its file */

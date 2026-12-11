@@ -29,6 +29,8 @@ const TdTurboTenant = lazy(() => import('./pages/user/testdrives/TurboTenant.jsx
 const TdFollowUpBoss = lazy(() => import('./pages/user/testdrives/FollowUpBoss.jsx'));
 const RoleAdminSocial = lazy(() => import('./pages/user/roles/AdminSocial.jsx'));
 const RoleCfo = lazy(() => import('./pages/user/roles/CfoBookkeeper.jsx'));
+const RolePm = lazy(() => import('./pages/user/roles/PropertyManager.jsx'));
+const RoleLead = lazy(() => import('./pages/user/roles/LeadManager.jsx'));
 
 export const COMPONENTS = {
   '/': Home,
@@ -52,7 +54,9 @@ export const COMPONENTS = {
   '/testdrive-turbotenant.html': TdTurboTenant,
   '/testdrive-followupboss.html': TdFollowUpBoss,
   '/roles/admin-social.html': RoleAdminSocial,
-  '/roles/cfo-bookkeeper.html': RoleCfo
+  '/roles/cfo-bookkeeper.html': RoleCfo,
+  '/roles/property-manager.html': RolePm,
+  '/roles/lead-manager.html': RoleLead
 };
 /* pages that do not become the account's "last page": these test drives never recorded it (FollowUpBoss did) */
 export const FORGET = new Set(['/testdrive-propertymanager.html', '/testdrive-sierra.html', '/testdrive-turbotenant.html']);

@@ -46,9 +46,9 @@
 /Quialia/testdrive-qualia.html        host
 /roles/transaction-coordinator.html   host
 /roles/listing-coordinator.html       host
-/roles/property-manager.html          host
+/roles/property-manager.html          intro
 /roles/cfo-bookkeeper.html            intro
-/roles/lead-manager.html              host
+/roles/lead-manager.html              intro
 /roles/admin-social.html              intro
 # old addresses that send the visitor on (src/redirects.js)
 /account.html                   user
