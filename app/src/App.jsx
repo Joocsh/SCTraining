@@ -32,8 +32,9 @@ function Guard({ access, remember = true, children }) {
   useEffect(() => {
     if (!u) { if (access !== 'public') window.location.replace(loginUrl(path)); return; }
     if (access === 'staff' && !isStaff(u)) { window.location.replace('/profile.html'); return; }
-    /* requireIntro: the practice pages open once the Introduction is finished */
-    if (noIntro) { window.location.replace('/ai.html?locked=simulations'); return; }
+    /* requireIntro: the practice pages open once the Introduction is finished. The plain page's
+       next script (requireAuth) still ran while the browser was leaving, so it recorded the page */
+    if (noIntro) { if (remember) setLastPage(u.id, path); window.location.replace('/ai.html?locked=simulations'); return; }
     if (access !== 'public' && remember) setLastPage(u.id, path);
     if (noSim) window.location.replace('/index.html?nosim=' + SIMS[path] + '#simulations');
   }, [access, path, remember]);   // eslint-disable-line react-hooks/exhaustive-deps

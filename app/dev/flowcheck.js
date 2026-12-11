@@ -23,11 +23,17 @@ const GUIDES = ['blog-post-with-claude', 'caption-signoff-generator', 'chatgpt-a
 
 const B = '/dev/flows/basic.js', C = '/dev/flows/course.js', P = '/dev/flows/pages.js';
 const S = '/dev/flows/settings.js', A = '/dev/flows/associates.js', H = '/dev/flows/crawl.js';
+const REWRITTEN = ['/testdrive-followupboss.html', '/testdrive-propertymanager.html', '/testdrive-sierra.html',
+  '/testdrive-turbotenant.html', '/AppFolio/testdrive-appfolio.html', '/roles/property-manager.html',
+  '/roles/cfo-bookkeeper.html', '/roles/lead-manager.html', '/roles/admin-social.html'];
 const HOSTED = ['/testdrive-followupboss.html', '/testdrive-propertymanager.html', '/testdrive-sierra.html',
   '/testdrive-turbotenant.html', '/QuickBooks/testdrive-quickbooks.html', '/AppFolio/testdrive-appfolio.html',
   '/Docusign/testdrive-docusign.html', '/Quialia/testdrive-qualia.html', '/roles/transaction-coordinator.html',
   '/roles/listing-coordinator.html', '/roles/property-manager.html', '/roles/cfo-bookkeeper.html',
-  '/roles/lead-manager.html', '/roles/admin-social.html'];
+  '/roles/lead-manager.html', '/roles/admin-social.html']
+  /* the ones rewritten in React (Step B) are checked by dev/built/deep.mjs and walk.mjs instead: this walk
+     picks controls by their onclick attribute, which a React page does not have */
+  .filter((p) => !REWRITTEN.includes(p));
 /* person: who is signed in (null: nobody); min: how long the flow may take */
 export const CASES = [
   { key: 'home visitor', page: '/index.html', mod: B, person: null },
@@ -58,7 +64,6 @@ export const CASES = [
   ...GUIDES.map((g) => ({ key: 'guide ' + g, page: '/guides/' + g + '.html', mod: P, person: 'paula.admin' })),
   /* the hosted test drives and role simulations: a walk through the first 60 controls of each */
   ...HOSTED.map((p) => ({ key: 'hosted ' + p.replace(/^.*\//, '').replace('.html', ''), page: p, mod: H, person: 'paula.admin', min: 3 })),
-  { key: 'hosted followupboss associate', page: '/testdrive-followupboss.html', mod: H, person: 'ana', min: 3 },
   { key: 'hosted transaction-coordinator associate', page: '/roles/transaction-coordinator.html', mod: H, person: 'ana', min: 3 },
   { key: 'hosted lead-manager first visit', page: '/roles/lead-manager.html', mod: H, person: 'ben', min: 3 }
 ];

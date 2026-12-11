@@ -330,6 +330,14 @@ the site. Rewriting them by hand would risk changing them, so they move in two s
   `body.hub-on`). The role pages wrote their links from the `roles/` folder (`../index.html`); `Nav.jsx`
   keeps them as written there (`up`), and keeps showing the account while Log out leaves, as the plain nav
   did. The bell's "Mark all as read" and its list now carry the plain bell's attribute and listener.
+  A practice page opened before the Introduction is finished is recorded as the account's last page and
+  then sends the person to the Introduction, as the plain pages did (their `requireAuth` script still ran
+  while the browser was leaving). The whole-site check (`dev/built/flows.mjs`) no longer walks the
+  rewritten pages with its hosted walk, which picks controls by their `onclick` attribute; they are checked
+  by `deep.mjs` and `walk.mjs`. Two of its cases differ for reasons of the test itself, not the pages: the
+  Settings "Account created" box (the plain copy runs under `/__legacy/`, so its sign in address is longer
+  and wraps to a second line) and the team photo on Home at phone width (a lazy image 1,300 pixels below the
+  screen, which React starts loading a moment sooner); both were there before Step B.
   Text that mixes words and numbers is put into the page as one string: React writes `+{a} / {b} pts` as
   several text nodes, and the browser measures text across nodes a fraction of a pixel wider, enough to
   change how a narrow row wraps on a phone.
