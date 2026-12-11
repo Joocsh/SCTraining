@@ -10,5 +10,7 @@ export const CSS = {
   courseKit: '/assets/css/course-kit.css?v=20261016',
   guide: '/assets/css/guide.css',
   tour: '/assets/css/tour.css',
-  simEngine: '/assets/css/sim-engine.css'
+  simEngine: '/assets/css/sim-engine.css',
+  roleDash: '/assets/css/role-dash.css',
+  roleShell: '/assets/css/role-shell.css'
 };

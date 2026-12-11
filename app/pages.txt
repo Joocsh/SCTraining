@@ -47,9 +47,9 @@
 /roles/transaction-coordinator.html   host
 /roles/listing-coordinator.html       host
 /roles/property-manager.html          host
-/roles/cfo-bookkeeper.html            host
+/roles/cfo-bookkeeper.html            intro
 /roles/lead-manager.html              host
-/roles/admin-social.html              host
+/roles/admin-social.html              intro
 # old addresses that send the visitor on (src/redirects.js)
 /account.html                   user
 /admin.html                     staff

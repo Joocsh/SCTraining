@@ -10,3 +10,12 @@ body.fill > #root > .h-foot { flex-shrink: 0; }
 /* the full-screen test drives (FollowUpBoss, DocuSign, Qualia): body is a
    column the app fills, so #root steps aside and its children are the column */
 body.td-fullscreen > #root { display: contents; }
+
+/* role-shell.css: a simulation in its shell is a column too (body.rshell, .rs fills it) */
+body.rshell > #root { display: contents; }
+
+/* role-hub.css: while a simulation's start screen is up, body shows only
+   #roleHub (body.hub-on > *:not(#roleHub) is hidden); #root steps aside so
+   the same rule reaches its children */
+body.hub-on > #root#root { display: contents !important; }
+body.hub-on > #root > *:not(#roleHub):not(script):not(style):not(link) { display: none !important; }

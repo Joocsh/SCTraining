@@ -269,6 +269,7 @@
       if(filter.status && s.status!==filter.status) return false;
       if(filter.userId && s.userId!==filter.userId) return false;
       if(filter.role && s.role!==filter.role) return false;
+      if(filter.scenarioId && s.scenarioId!==filter.scenarioId) return false;   /* one email step's own submission */
       return true;
     }).sort(function(a,b){ return b.ts-a.ts; });
   }

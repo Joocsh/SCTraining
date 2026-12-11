@@ -126,3 +126,33 @@ export function getRoleBreakdown(userId) {
   });
   return byRole;
 }
+
+/* ---------- graded emails (the case simulator's email steps) ----------
+   The associate writes the email inside the case and submits it; a coach
+   grades it. Kept in this browser (scc_submissions) and sent to the database. */
+export function listSubmissions(filter = {}) {
+  return read(LS_SUBMISSIONS, []).filter((s) => {
+    if (filter.status && s.status !== filter.status) return false;
+    if (filter.userId && s.userId !== filter.userId) return false;
+    if (filter.role && s.role !== filter.role) return false;
+    if (filter.scenarioId && s.scenarioId !== filter.scenarioId) return false;
+    return true;
+  }).sort((a, b) => b.ts - a.ts);
+}
+export function submitEmail(entry) {
+  const subs = read(LS_SUBMISSIONS, []);
+  subs.push({
+    id: 'sub_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36), userId: entry.userId, role: entry.role,
+    scenarioId: entry.scenarioId, scenarioPrompt: entry.scenarioPrompt, text: entry.text,
+    status: 'pending', score: null, maxScore: entry.maxScore || 5, feedback: '', gradedBy: null,
+    ts: Date.now(), gradedTs: null
+  });
+  db.write(LS_SUBMISSIONS, subs);
+  db.submitEmail(entry.scenarioId, entry.text);
+}
+/* the newest submission of this email step */
+export function emailStepStatus(role, scenarioId) {
+  const me = currentUser();
+  if (!me) return null;
+  return listSubmissions({ userId: me.id, role, scenarioId })[0] || null;
+}

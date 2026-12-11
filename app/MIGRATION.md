@@ -179,6 +179,8 @@ Status: ✅ in React and verified · ⏳ next · — not started.
 | 15 | QuickBooks | ~17k | host | Step A: hosted. Walk of 44 steps; explored 2,672 / 2,757 controls (6,000 actions at each width); only the test's "86m / 87m" label differs | ✅ hosted |
 | 16 | AppFolio, DocuSign, Qualia | ~20k–29k each | host | Step A: hosted. Walks of 41, 25 and 21 steps; explored at desktop / phone width: AppFolio 1,958 / 1,805 controls (148 / 133 writes), DocuSign 2,618 / 2,173 (132 / 132), Qualia 2,458 / 2,679 (119 / 51); no differences but Qualia's tab highlight (see above) | ✅ hosted |
 | 17 | Role simulations: TC, Listing, PM, CFO, Lead, Admin & Social | 136–8,632 | host (the pages check the Introduction and the assignment themselves) | Step A: hosted, **Gerald's files unchanged**. Walks: TC 61 steps (admin) and as an associate, Listing 14, PM 13, CFO 13, Lead 13 and as a first-time visitor (sent to the Introduction, as before), Admin & Social 26. Explored at desktop / phone width: TC 2,636 / 2,532 controls as an admin and 2,646 / 2,617 as an associate (up to 7,943 actions and 532 writes), Listing 2,525 / 2,535, PM 98 / 90, CFO 131 / 127, Lead 104 / 103, Admin & Social 30 / 30; the same writes, including the case resume (`sim-resume.js`). Step B (React) follows the test drives: Gerald is no longer on the team and the owner of the site took over these files (December 10, 2026) | ✅ hosted |
+| 17a | Simulation: Admin & Social | 136 | intro (and assigned) | Step B: React, `roles/AdminSocial.jsx`, with what every role page shares in `roles/parts.jsx` (nav, Introduction note, footer) and the "Continue where you left off?" card in `roles/resume.jsx` (was `sim-resume.js`). Explored with `dev/built/deep.mjs` at desktop / phone width: 30 / 30 controls (511 / 510 actions); no differences | ✅ |
+| 17b | Simulation: CFO & Bookkeeper | 657 | intro (and assigned) | Step B: React, `roles/CfoBookkeeper.jsx` with its quiz and prompts in `roles/cfo-data.js`, on the shared engine `roles/engine.jsx` (was `workflow.js` and `role-shell.js`) and the start screen `roles/hub.jsx` (was `role-hub.js`); section 8. Explored with `dev/built/deep.mjs` at desktop / phone width: 131 / 127 controls (921 / 1,750 actions, 36 / 45 writes), and walked with `dev/built/walk.mjs` from the start screen through the whole case (a wrong decision first, both emails sent short and then right, the notepad, restart and exit), Prompt Practice with search and copy, the quiz to its result and the rail (75 steps), at both widths; no differences. One fault fixed (section 6) | ✅ |
 
 ## 6. Differences on purpose
 
@@ -220,6 +222,11 @@ Status: ✅ in React and verified · ⏳ next · — not started.
   Lists work" button did nothing (its message had an apostrophe written as `&#39;` inside the script, which
   broke it), and a column hidden from the Columns menu came back in the rows (not the header) the next time
   the list was drawn, for example after choosing a Smart List; the hidden columns are now remembered.
+- **A case's second email no longer shows the first one.** A role simulation's email steps (CFO, Property
+  Manager) show an email already sent as read-only with its status. `app-core.js` looked it up with a filter
+  that ignored which email it was, so after the first email was sent, every later email step of that role
+  showed the first one, locked. `listSubmissions` now filters by the email step in both `app-core.js` and
+  `src/lib/core.js`.
 - **A test drive in React reads the account when it opens.** The app's session reads who is signed in, their
   courses and simulations (three reads); the plain test drive read nothing. Nothing changes on screen.
 - **Text typed into a test drive shows as typed.** The plain test drives put a note, a tag or a message the
@@ -306,6 +313,16 @@ the site. Rewriting them by hand would risk changing them, so they move in two s
   before. The guided tour of the test drives (`assets/js/tour.js`) is `testdrives/Tour.jsx`.
   The full-screen test drives (FollowUpBoss, and later DocuSign and Qualia) make `<body>` a column the app
   fills; `src/root.css` lets `#root` step aside there (`display: contents`) so the app fills it as before.
+  The role simulations share one engine, `roles/engine.jsx`: what `workflow.js` did (the Case Simulator's
+  cards, decision scenarios and step-by-step case with its floating buttons and notepad, the Deadline Quiz,
+  Prompt Practice, the `sc_<role>_<mode>` progress keys and the `sc_wf_state` snapshot), what `role-shell.js`
+  did (the dark section rail, its overview, the panels beside it) and, in `roles/hub.jsx`, the start screen
+  of `role-hub.js`. A case's steps are components (`WfField`, `WfNav`, `WfDecision`, `WfFinalScore`,
+  `EmailStep`) in place of the HTML strings. The plain shell moved the panels into its column and the hub hid
+  every other child of `<body>`; `src/root.css` lets `#root` step aside for both (`body.rshell`,
+  `body.hub-on`). The role pages wrote their links from the `roles/` folder (`../index.html`); `Nav.jsx`
+  keeps them as written there (`up`), and keeps showing the account while Log out leaves, as the plain nav
+  did. The bell's "Mark all as read" and its list now carry the plain bell's attribute and listener.
   Each one is checked on the compiled site against its plain page: `dev/built/deep.mjs` explores it (it now
   counts a React `onClick` as the plain `onclick`, treats `#root` as `<body>`, names controls by the text as
   shown, and leaves out the session reads above), and `dev/built/walk.mjs` plays the case to the end in the

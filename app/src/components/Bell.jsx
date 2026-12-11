@@ -62,8 +62,9 @@ export default function Bell() {
         <span className="dot" hidden={!unread}>{unread > 9 ? '9+' : unread}</span>
       </button>
       <div className="panel" role="dialog" aria-label="Notifications">
-        <div className="hd">Notifications<button type="button" onClick={markAll}>Mark all as read</button></div>
-        <div className="list">
+        <div className="hd">Notifications<button type="button" data-all="" onClick={markAll}>Mark all as read</button></div>
+        {/* one listener on the list, as sc-db.js had: a click on an unread item marks it read */}
+        <div className="list" onClick={(e) => { const it = e.target.closest('.it'); const n = it && items.find((x) => String(x.id) === it.dataset.id); if (n) markOne(n); }}>
           {list === null ? <p className="none">Loading…</p>
             : !items.length ? <p className="none">You are all caught up.</p>
             : items.map((n) => {
@@ -71,8 +72,8 @@ export default function Bell() {
               const body = <><b>{d.t}</b>{d.s ? <span>{d.s}</span> : null}<small>{ago(n.created_at)}</small></>;
               const cls = 'it' + (n.read_at ? '' : ' unread');
               return d.href
-                ? <a key={n.id} className={cls} href={d.href} onClick={() => markOne(n)}>{body}</a>
-                : <div key={n.id} className={cls} onClick={() => markOne(n)}>{body}</div>;
+                ? <a key={n.id} className={cls} data-id={n.id} href={d.href}>{body}</a>
+                : <div key={n.id} className={cls} data-id={n.id}>{body}</div>;
             })}
         </div>
       </div>

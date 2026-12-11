@@ -11,7 +11,10 @@ import Bell from './Bell.jsx';
 import { useSession } from '../lib/session.jsx';
 import { isStaff, loginUrl, logout, pagePath } from '../lib/core.js';
 
-function AccountMenu({ user, here }) {
+/* a link written from the page's folder (up: '../'), as written; else the app's link */
+function Lk({ up = '', href, ...rest }) { return up ? <a href={up + href} {...rest} /> : <A href={href} {...rest} />; }
+
+function AccountMenu({ user, here, up, onOut }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
   const chip = useRef(null);
@@ -23,7 +26,7 @@ function AccountMenu({ user, here }) {
     return () => { document.removeEventListener('click', away); document.removeEventListener('keydown', esc); };
   }, [open]);
   const label = user.role === 'admin' ? 'Admin' : user.role === 'coach' ? 'Coach' : (user.name || '').split(' ')[0];
-  const out = () => { const go = () => { window.location.href = '/login.html'; }; logout().then(go, go); };
+  const out = () => { const go = () => { window.location.href = '/login.html'; }; onOut(); logout().then(go, go); };
   return (
     <span className={'uc-wrap' + (open ? ' open' : '')} ref={wrap}>
       <a className="user-chip" href="/profile.html" aria-label="My account" aria-haspopup="menu" aria-expanded={open} ref={chip}
@@ -33,7 +36,7 @@ function AccountMenu({ user, here }) {
       <div className="uc-menu" role="menu">
         <div className="uc-head"><b>{user.name}</b><small>{user.email || ''}</small></div>
         {[['profile.html', 'My profile'], ['settings.html', 'Settings']].map(([href, text]) => (
-          <A key={href} role="menuitem" href={href} aria-current={here === href ? 'page' : undefined}>{text}</A>
+          <Lk up={up ? '/' : ''} key={href} role="menuitem" href={href} aria-current={here === href ? 'page' : undefined}>{text}</Lk>
         ))}
         <button type="button" role="menuitem" className="uc-out" onClick={out}>Log out</button>
       </div>
@@ -41,9 +44,14 @@ function AccountMenu({ user, here }) {
   );
 }
 
-/* links: [[href, label], ...]; pill: [href, label]; minimal: brand only (login) */
-export default function Nav({ links = [], pill = null, minimal = false }) {
-  const { user, profile } = useSession();
+/* links: [[href, label], ...]; pill: [href, label]; minimal: brand only (login).
+   up: a page in a folder (the role pages) wrote its links from there ('../'):
+   they stay as written, as plain links */
+export default function Nav({ links = [], pill = null, minimal = false, up = '' }) {
+  const session = useSession();
+  /* on Log out the nav stays as it is until the login page loads, as on the plain pages */
+  const leaving = useRef(null);
+  const { user, profile } = leaving.current || session;
   const loc = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const nav = useRef(null);
@@ -57,7 +65,7 @@ export default function Nav({ links = [], pill = null, minimal = false }) {
   }, []);
   useEffect(() => { setMenuOpen(false); }, [loc.pathname]);
 
-  const brand = <A className="brand" href="index.html"><img src="/assets/img/skillcloud-navlogo.png" alt="Skill Cloud Staffing" /></A>;
+  const brand = <Lk up={up} className="brand" href="index.html"><img src={(up || '/') + 'assets/img/skillcloud-navlogo.png'} alt="Skill Cloud Staffing" /></Lk>;
   if (minimal) return <nav className="nav" id="nav"><div className="nav-inner">{brand}<span className="spacer"></span></div></nav>;
 
   const staff = user && isStaff(user);
@@ -66,19 +74,19 @@ export default function Nav({ links = [], pill = null, minimal = false }) {
     <nav className="nav" id="nav" ref={nav}>
       <div className="nav-inner">
         {brand}
-        <button className="hamb" type="button" onClick={() => setMenuOpen(!menuOpen)}>&#9776;</button>
+        <button className="hamb" type={up ? undefined : 'button'} onClick={() => setMenuOpen(!menuOpen)}>&#9776;</button>
         <div className={'menu' + (menuOpen ? ' open' : '')}>
           {links.map(([href, label]) => (
-            <A key={href + label} className={'navlink' + (href.split('/').pop() === here ? ' active' : '')} href={href}>{label}</A>
+            <Lk up={up} key={href + label} className={'navlink' + (href.split('/').pop() === here ? ' active' : '')} href={href}>{label}</Lk>
           ))}
-          {staff ? <A className={'navlink' + (onAssociates ? ' active' : '')} data-nav="associates" href="associates.html">Associates</A> : null}
+          {staff ? <Lk up={up ? '/' : ''} className={'navlink' + (onAssociates ? ' active' : '')} data-nav="associates" href="associates.html">Associates</Lk> : null}
         </div>
         <span className="spacer"></span>
-        {pill ? <A className="pill" href={pill[0]}>{pill[1]}</A> : null}
+        {pill ? <Lk up={up} className="pill" href={pill[0]}>{pill[1]}</Lk> : null}
         {/* like sc-db.js: the bell only once the database confirmed the session */}
         {user && profile && !profile.mustChange ? <Bell /> : null}
         {user
-          ? <AccountMenu user={user} here={here} />
+          ? <AccountMenu user={user} here={here} up={up} onOut={() => { leaving.current = { user, profile }; }} />
           : <a className="user-chip" href={loginUrl(pagePath(loc.pathname))} aria-label="My account"><span className="av">?</span> <span className="uc-label">Log In</span></a>}
       </div>
     </nav>

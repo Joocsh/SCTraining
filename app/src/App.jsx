@@ -12,7 +12,12 @@ import { PAGES } from './lib/pages.js';
 import { COMPONENTS, FORGET } from './routes.jsx';
 import { REDIRECTS } from './redirects.js';
 import { isReactPage } from './lib/pages.js';
-import { currentUser, isIntroDone, isStaff, loginUrl, pagePath, setLastPage } from './lib/core.js';
+import { currentUser, hasSimulation, isIntroDone, isStaff, loginUrl, pagePath, setLastPage } from './lib/core.js';
+
+/* the role simulations: the account must have the simulation (an admin or the coach
+   assigns it), as SCApp.requireIntro checked (app-core.js ROLE_PAGES) */
+const SIMS = { 'roles/transaction-coordinator.html': 'tc', 'roles/listing-coordinator.html': 'listing', 'roles/property-manager.html': 'lc',
+  'roles/lead-manager.html': 'lm', 'roles/cfo-bookkeeper.html': 'cfo', 'roles/admin-social.html': 'admin_social' };
 
 /* requireAuth: no session → sign in; staff pages → profile for everyone else;
    intro pages → the Introduction until it is finished (requireIntro).
@@ -22,13 +27,15 @@ function Guard({ access, remember = true, children }) {
   const u = currentUser();
   const path = pagePath(loc.pathname);
   const noIntro = access === 'intro' && !!u && !isIntroDone(u);
-  const blocked = access !== 'public' && (!u || (access === 'staff' && !isStaff(u)) || noIntro);
+  const noSim = access === 'intro' && !!u && !noIntro && !!SIMS[path] && !hasSimulation(SIMS[path]);
+  const blocked = access !== 'public' && (!u || (access === 'staff' && !isStaff(u)) || noIntro || noSim);
   useEffect(() => {
     if (!u) { if (access !== 'public') window.location.replace(loginUrl(path)); return; }
     if (access === 'staff' && !isStaff(u)) { window.location.replace('/profile.html'); return; }
     /* requireIntro: the practice pages open once the Introduction is finished */
     if (noIntro) { window.location.replace('/ai.html?locked=simulations'); return; }
     if (access !== 'public' && remember) setLastPage(u.id, path);
+    if (noSim) window.location.replace('/index.html?nosim=' + SIMS[path] + '#simulations');
   }, [access, path, remember]);   // eslint-disable-line react-hooks/exhaustive-deps
   return blocked ? null : children;
 }
