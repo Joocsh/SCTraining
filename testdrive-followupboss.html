@@ -619,7 +619,7 @@
               <button type="button" onclick="fubBulkAction('delete')" aria-label="Delete"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></button>
               <button type="button" onclick="fubBulkAction('export')" aria-label="Export"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg></button>
             </div>
-            <span class="fub-pill-btn" onclick="fubToast('Smart Lists are saved searches, like Today&#39;s Leads or Hot Lead, that update automatically.')">How Smart Lists work</span>
+            <span class="fub-pill-btn" onclick="fubToast('Smart Lists are saved searches, like Today\'s Leads or Hot Lead, that update automatically.')">How Smart Lists work</span>
             <span class="fub-spacer"></span>
             <div class="fub-dd-wrap">
               <button type="button" class="fub-dd-btn" onclick="toggleColsDD(event)">Columns <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -1085,6 +1085,7 @@ function fubVisibleList(){
   if(curSearch) list=list.filter(l=>(l.name+' '+l.email).toLowerCase().indexOf(curSearch)>=0);
   return list;
 }
+const hc=n=>'col-'+n+(hiddenCols[n]?' col-hide':'');
 function fubRows(){
   const list=fubVisibleList();
   let label='';
@@ -1107,12 +1108,12 @@ function fubRows(){
         '<span class="who"><b>'+esc(l.name)+'</b><span>'+esc(l.email)+'</span></span></div></td>'+
       '<td onclick="fubOpen('+l.id+')"><span class="stage-pill" style="background:'+sc[0]+';color:'+sc[1]+'">'+esc(l.stage)+'</span></td>'+
       '<td onclick="fubOpen('+l.id+')">'+(l.agent?esc(l.agent):'<span style="color:var(--fmuted);font-style:italic">Unassigned</span>')+'</td>'+
-      '<td class="col-pond" onclick="fubOpen('+l.id+')">'+esc(l.pond||'')+'</td>'+
-      '<td class="col-source" onclick="fubOpen('+l.id+')">'+esc(l.source)+'</td>'+
+      '<td class="'+hc('pond')+'" onclick="fubOpen('+l.id+')">'+esc(l.pond||'')+'</td>'+
+      '<td class="'+hc('source')+'" onclick="fubOpen('+l.id+')">'+esc(l.source)+'</td>'+
       '<td onclick="fubOpen('+l.id+')">'+(l.plan?'<span style="color:var(--fmuted)">&mdash;</span>':'')+'</td>'+
-      '<td class="col-lasttext" onclick="fubOpen('+l.id+')"></td>'+
+      '<td class="'+hc('lasttext')+'" onclick="fubOpen('+l.id+')"></td>'+
       '<td onclick="fubOpen('+l.id+')">'+esc(l.last)+'</td>'+
-      '<td class="col-visits" onclick="fubOpen('+l.id+')">'+(1+ (l.id%3))+'</td></tr>';
+      '<td class="'+hc('visits')+'" onclick="fubOpen('+l.id+')">'+(1+ (l.id%3))+'</td></tr>';
   }).join('');
   document.getElementById('selectAllChk').checked = list.length>0 && list.every(l=>selectedLeads.has(l.id));
 }
@@ -1213,6 +1214,7 @@ function fubQuickFilterClear(){
 function toggleColsDD(e){ e.stopPropagation(); const d=document.getElementById('colsDD'); const w=d.classList.contains('open'); closeAllDropdowns(); if(!w) d.classList.add('open'); }
 function toggleAgentDD(e){ e.stopPropagation(); const d=document.getElementById('agentDD'); const w=d.classList.contains('open'); closeAllDropdowns(); if(!w) d.classList.add('open'); }
 function toggleCol(name,checked){
+  hiddenCols[name]=!checked;   /* kept, so the rows drawn again keep the column hidden too */
   const table=document.getElementById('peopleTable');
   table.querySelectorAll('.col-'+name).forEach(el=>el.classList.toggle('col-hide',!checked));
 }

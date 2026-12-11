@@ -36,7 +36,7 @@
 /guides/review-interview-bot.html user
 /guides/room-to-reel-video.html user
 # test drives and role simulations: their original files, hosted (src/pages/user/host)
-/testdrive-followupboss.html          host
+/testdrive-followupboss.html          user
 /testdrive-propertymanager.html       user
 /testdrive-sierra.html                user
 /testdrive-turbotenant.html           user

@@ -175,6 +175,7 @@ Status: ✅ in React and verified · ⏳ next · — not started.
 | 14a | Test drive: Property Manager | 1,335 | user | Step B: React, `testdrives/PropertyManager.jsx` (section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: 162 / 54 controls (1,774 / 658 actions), and played to the end with `dev/built/walk.mjs`: every answer right (63 steps) and the wrong turns (81 steps), at both widths; no differences. Three faults that kept the case from being finished were fixed (section 6) | ✅ |
 | 14b | Test drive: Sierra | 2,156 | user | Step B: React, `testdrives/Sierra.jsx` with its guided tour in `testdrives/Tour.jsx` (section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: 279 / 225 controls (2,700 / 831 actions), and played with `dev/built/walk.mjs`: the eight stops, the quiz and the certificate (55 steps) and a free roam with wrong turns (88 steps), at both widths; no differences. The Stop 6 task that could not be done was fixed (section 6) | ✅ |
 | 14c | Test drive: TurboTenant | 1,976 | user | Step B: React, `testdrives/TurboTenant.jsx` and `TurboTenantViews.jsx` (section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: 532 / 548 controls (3,280 / 3,410 actions), and walked with `dev/built/walk.mjs` through every screen and every form, sent wrong first and then right (133 steps), at both widths; no differences. Three faults were fixed (section 6) | ✅ |
+| 14d | Test drive: FollowUpBoss | 2,341 | user | Step B: React, `testdrives/FollowUpBoss.jsx` with its data in `followupboss-data.js` (section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: DEEP_NUMBERS, and walked with `dev/built/walk.mjs` through every section and every form, sent wrong first and then right (184 steps: lists, filters, columns, a lead's record, claiming a pond lead, the inbox, tasks, calendar, reporting, every Admin panel and builder, notifications, settings and the tour), at both widths; no differences. Two faults were fixed (section 6) |
 | 15 | QuickBooks | ~17k | host | Step A: hosted. Walk of 44 steps; explored 2,672 / 2,757 controls (6,000 actions at each width); only the test's "86m / 87m" label differs | ✅ hosted |
 | 16 | AppFolio, DocuSign, Qualia | ~20k–29k each | host | Step A: hosted. Walks of 41, 25 and 21 steps; explored at desktop / phone width: AppFolio 1,958 / 1,805 controls (148 / 133 writes), DocuSign 2,618 / 2,173 (132 / 132), Qualia 2,458 / 2,679 (119 / 51); no differences but Qualia's tab highlight (see above) | ✅ hosted |
 | 17 | Role simulations: TC, Listing, PM, CFO, Lead, Admin & Social | 136–8,632 | host (the pages check the Introduction and the assignment themselves) | Step A: hosted, **Gerald's files unchanged**. Walks: TC 61 steps (admin) and as an associate, Listing 14, PM 13, CFO 13, Lead 13 and as a first-time visitor (sent to the Introduction, as before), Admin & Social 26. Explored at desktop / phone width: TC 2,636 / 2,532 controls as an admin and 2,646 / 2,617 as an associate (up to 7,943 actions and 532 writes), Listing 2,525 / 2,535, PM 98 / 90, CFO 131 / 127, Lead 104 / 103, Admin & Social 30 / 30; the same writes, including the case resume (`sim-resume.js`). Step B (React) follows the test drives: Gerald is no longer on the team and the owner of the site took over these files (December 10, 2026) | ✅ hosted |
@@ -215,6 +216,10 @@ Status: ✅ in React and verified · ⏳ next · — not started.
   Unarchive Lead on a lead's record drew the record again and then dropped it, so the next tab click broke the
   page (they now go back to the list); and the Venmo, Zelle, Cash App and PayPal marks in Record Payment lost
   their colours (the quotes around their style were written as `&quot;`).
+- **FollowUpBoss: two faults fixed** in both the React page and `testdrive-followupboss.html`. The "How Smart
+  Lists work" button did nothing (its message had an apostrophe written as `&#39;` inside the script, which
+  broke it), and a column hidden from the Columns menu came back in the rows (not the header) the next time
+  the list was drawn, for example after choosing a Smart List; the hidden columns are now remembered.
 - **A test drive in React reads the account when it opens.** The app's session reads who is signed in, their
   courses and simulations (three reads); the plain test drive read nothing. Nothing changes on screen.
 - **Text typed into a test drive shows as typed.** The plain test drives put a note, a tag or a message the
@@ -292,13 +297,15 @@ the site. Rewriting them by hand would risk changing them, so they move in two s
   hosted files are bundled into `app-assets/u/` (signed-in code). Gerald's files are not changed.
 - **Step B (in progress): real React, one app at a time,** smallest first, then the role simulations. Each one
   leaves the hosted list (access `user` in `pages.txt`, a route in `routes.jsx`, excluded from the glob in
-  `hosted.js`, listed in `FORGET` in `routes.jsx` because the test drives never became the account's last page).
+  `hosted.js`, listed in `FORGET` in `routes.jsx` when the test drive never became the account's last page; FollowUpBoss did, through `SCApp.requireAuth`, and still does).
   The plain pages drew each part of the screen with `innerHTML` when a render function was called, and only
   then; the React pages keep that: the case lives in one object changed by the same functions as before, and a
   part is drawn again only when the original drew it (Property Manager keeps a copy of the case taken when each
   part was drawn). Changes the original made in place (an answer marked, the call log) are that part's own
   state, cleared when it is drawn again. Data strings that carry HTML entities or tags are put in as HTML, as
   before. The guided tour of the test drives (`assets/js/tour.js`) is `testdrives/Tour.jsx`.
+  The full-screen test drives (FollowUpBoss, and later DocuSign and Qualia) make `<body>` a column the app
+  fills; `src/root.css` lets `#root` step aside there (`display: contents`) so the app fills it as before.
   Each one is checked on the compiled site against its plain page: `dev/built/deep.mjs` explores it (it now
   counts a React `onClick` as the plain `onclick`, treats `#root` as `<body>`, names controls by the text as
   shown, and leaves out the session reads above), and `dev/built/walk.mjs` plays the case to the end in the
