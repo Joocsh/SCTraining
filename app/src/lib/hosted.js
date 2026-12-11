@@ -9,7 +9,6 @@ const FILES = import.meta.glob([
   '!../../../testdrive-turbotenant.html',
   '!../../../testdrive-followupboss.html',
   '../../../QuickBooks/testdrive-quickbooks.html',
-  '../../../AppFolio/testdrive-appfolio.html',
   '../../../Docusign/testdrive-docusign.html',
   '../../../Quialia/testdrive-qualia.html',
   '../../../roles/*.html',

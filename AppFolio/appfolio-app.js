@@ -2844,6 +2844,20 @@ function afRowChecked(key, id) {
   return ((afDemo.selected && afDemo.selected[key]) || []).indexOf(id) > -1;
 }
 
+/* The select-all box in the header of a checkbox table. The Inspections and
+   Inventory tables called afToggleAllRows, which was never defined, so the box
+   threw on every click; it ticks (or clears) every row the table is showing,
+   the same rows its own filter and search would list. */
+function afToggleAllRows(key, on) {
+  let shown = [];
+  if (key === 'inspections') shown = afSearchFilter('inspections', afAllInspections(), AF_SF_INSPECTIONS);
+  else if (key === 'inventory') shown = afSearchFilter('inventory', afAllInventory().filter(function (r) { return !r.hidden; }), AF_SF_INVENTORY);
+  if (!afDemo.selected) afDemo.selected = {};
+  afDemo.selected = Object.assign({}, afDemo.selected);
+  afDemo.selected[key] = on ? shown.map(function (r) { return r.id; }) : [];
+  afRenderRoot();
+}
+
 /* "Displaying: 1-25 of 240" under a table. */
 function afDisplaying(shown, total) {
   if (!total) return '<div class="af-displaying">Displaying: 0-0 of 0</div>';
@@ -4583,9 +4597,8 @@ function afRenderGlobalSearch() {
       shown.map(function (r, i) {
         return '<button type="button" class="af-gs-hit"' +
           ' data-hit="' + escAttr(g.type.id) + '"' +
-          ' onclick="afRunSearchHit(AF_SEARCH_TYPES.filter(function(t){return t.id===\'' + escAttr(g.type.id) + '\';})[0], ' +
-            'AF_SEARCH_TYPES.filter(function(t){return t.id===\'' + escAttr(g.type.id) + '\';})[0].all()' +
-            '.filter(function(x){return x.id===\'' + escAttr(r.id) + '\';})[0])">' +
+          /* (this called afRunSearchHit, which never existed: a result did nothing) */
+          ' onclick="afOpenSearchHit(\'' + escAttr(g.type.id) + '\', \'' + escAttr(r.id) + '\')">' +
           '<span class="af-gs-line">' + esc(g.type.line(r)) + '</span>' +
           '<span class="af-gs-sub">' + esc(g.type.sub(r)) + '</span>' +
         '</button>';

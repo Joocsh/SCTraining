@@ -41,7 +41,7 @@
 /testdrive-sierra.html                user
 /testdrive-turbotenant.html           user
 /QuickBooks/testdrive-quickbooks.html host
-/AppFolio/testdrive-appfolio.html     host
+/AppFolio/testdrive-appfolio.html     user
 /Docusign/testdrive-docusign.html     host
 /Quialia/testdrive-qualia.html        host
 /roles/transaction-coordinator.html   host
