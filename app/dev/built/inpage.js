@@ -4,7 +4,7 @@
    person can click or fill in, each with a name that is the same in both versions. */
 (() => {
   if (window !== window.top || window.__t) return;
-  const R = { setTimeout: setTimeout.bind(window), setInterval: setInterval.bind(window), Date, fetch: fetch.bind(window), addEL: EventTarget.prototype.addEventListener };
+  const R = { setTimeout: setTimeout.bind(window), setInterval: setInterval.bind(window), raf: requestAnimationFrame.bind(window), Date, fetch: fetch.bind(window), addEL: EventTarget.prototype.addEventListener };
   let BASE = __BASE__;
   const T = window.__t = { errors: [], notes: [], pending: 0, fired: {} };
   const pause = (ms) => new Promise((r) => R.setTimeout(r, ms));
@@ -28,6 +28,8 @@
       let next = null;
       for (const t of q.values()) if (t.at <= end && (!next || t.at < next.at || (t.at === next.at && t.id < next.id))) next = t;
       if (!next) break;
+      /* the browser draws between timers that are a frame or more apart, as it would */
+      if (next.at - now >= 16 && manual) await new Promise((r) => { let d = false; const f = () => { if (!d) { d = true; r(); } }; R.raf(() => R.setTimeout(f, 0)); R.setTimeout(f, 50); });
       now = Math.max(now, next.at);
       if (next.every) next.at = now + next.every; else q.delete(next.id);
       call(next);
@@ -93,8 +95,11 @@
     if ((type === 'mousedown' || type === 'pointerdown') && this instanceof Element) moves.add(this);
     /* start-up listeners: how many times does each one's event come after it was added? */
     if ((type === 'load' || type === 'DOMContentLoaded') && (this === window || this === document) && typeof fn === 'function') {
-      const name = type + ' ' + String(fn).replace(/\s+/g, ' ').slice(0, 70);
-      T.fired[name] = T.fired[name] || 0;
+      /* each listener on its own: files with the same function (the Transaction Coordinator's
+         three case files) add three listeners, and each runs once */
+      let name = type + ' ' + String(fn).replace(/\s+/g, ' ').slice(0, 70);
+      for (let n = 2; T.fired[name] !== undefined; n++) name = name.replace(/ #\d+$/, '') + ' #' + n;
+      T.fired[name] = 0;
       R.addEL.call(this, type, () => { T.fired[name]++; });
     }
     return R.addEL.call(this, type, fn, o);
@@ -190,7 +195,10 @@
     const at = document.elementFromPoint(x, y);
     return !!at && (at === el || el.contains(at) || at.contains(el) && at.closest('label') === el.closest('label') && !!at.closest('label'));
   }
-  T.list = () => { const l = list(); T.cur = l; return l.map((x) => [x.key, x.tmpl]); };
+  /* the browser's next frame: the scroll events of a scrolling just done come then */
+  const frame = () => new Promise((r) => { let done = false; const f = () => { if (!done) { done = true; r(); } }; R.raf(() => R.setTimeout(f, 0)); R.setTimeout(f, 100); });
+  /* (snap() scrolled the window to the top: what that scroll does, as a date picker closing, comes first) */
+  T.list = async () => { await frame(); const l = list(); T.cur = l; return l.map((x) => [x.key, x.tmpl]); };
   /* the first of these (by place in the last list) that nothing covers */
   T.free = (idx) => { for (const i of idx) { const x = T.cur[i]; if (x && x.el.isConnected && hit(x.el)) return i; } return -1; };
 
@@ -198,11 +206,16 @@
   const ev = (el, t) => el.dispatchEvent(new Event(t, { bubbles: true }));
   const FILLS = { date: '2026-12-18', time: '10:30', 'datetime-local': '2026-12-18T10:30', month: '2026-12', week: '2026-W51', number: '7', range: '3', email: 'practice@example.test', tel: '5551234567', url: 'https://example.test', color: '#336699', password: 'Practice-Only-1' };
   T.act = async (key) => {
+    await frame();
     const x = list().find((y) => y.key === key);
     if (!x) return { missing: true };
     left = ''; T.notes.length = 0;
     const el = x.el;
     into.call(el, { block: 'center', inline: 'nearest', behavior: 'instant' });
+    /* the scroll events of this scrolling (and of the list's) come at the browser's next frame: let
+       them come first, as a person scrolls and then acts (a date picker closes on scroll, and whether
+       it was open by then depended on the frame's timing) */
+    await frame();
     if (key.startsWith('drag ')) {
       const dt = new DataTransfer(), o = (t) => { const r = t.getBoundingClientRect(); return { bubbles: true, cancelable: true, dataTransfer: dt, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }; };
       el.dispatchEvent(new DragEvent('dragstart', o(el))); await pause(0);
@@ -260,7 +273,8 @@
     manual = true;
     while (T.busy) await pause(5);
     const st = document.createElement('style');
-    st.textContent = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;caret-color:transparent!important}html,body{scroll-behavior:auto!important}.gd-reveal{opacity:1!important;transform:none!important}';
+    /* :not(#_a#_b#_c) weighs three ids: it wins over a page's own "transition: … !important" */
+    st.textContent = ':not(#_a#_b#_c),:not(#_a#_b#_c)::before,:not(#_a#_b#_c)::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;caret-color:transparent!important}html,body{scroll-behavior:auto!important}.gd-reveal{opacity:1!important;transform:none!important}';
     document.head.appendChild(st);
     if (now < 60000) await advance(60000 - now); else { T.errors.push('slow start ' + now); }
     await T.settle(800);

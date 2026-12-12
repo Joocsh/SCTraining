@@ -36,6 +36,7 @@ const TdQualia = lazy(() => import('./pages/user/testdrives/qualia/Qualia.jsx'))
 const TdQuickBooks = lazy(() => import('./pages/user/testdrives/QuickBooks.jsx'));
 const RoleListing = lazy(() => import('./pages/user/roles/ListingCoordinator.jsx'));
 const TdDocuSign = lazy(() => import('./pages/user/testdrives/DocuSign.jsx'));
+const RoleTc = lazy(() => import('./pages/user/roles/TransactionCoordinator.jsx'));
 
 export const COMPONENTS = {
   '/': Home,
@@ -66,7 +67,8 @@ export const COMPONENTS = {
   '/Quialia/testdrive-qualia.html': TdQualia,
   '/QuickBooks/testdrive-quickbooks.html': TdQuickBooks,
   '/roles/listing-coordinator.html': RoleListing,
-  '/Docusign/testdrive-docusign.html': TdDocuSign
+  '/Docusign/testdrive-docusign.html': TdDocuSign,
+  '/roles/transaction-coordinator.html': RoleTc
 };
 /* pages that do not become the account's "last page": these test drives never recorded it (FollowUpBoss, AppFolio and Qualia did) */
 export const FORGET = new Set(['/testdrive-propertymanager.html', '/testdrive-sierra.html', '/testdrive-turbotenant.html', '/QuickBooks/testdrive-quickbooks.html']);

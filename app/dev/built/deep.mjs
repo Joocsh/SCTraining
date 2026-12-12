@@ -43,7 +43,7 @@ async function run(job, ch, OL, OR) {
   const known = new Map();   /* key → { tmpl, from, at, done, fails } */
   const kinds = new Map();
   let visible = [], order = 0, trace = [], session = null, signedAt = 0;
-  const diff = (what, at, a, b) => { res.diffCount = (res.diffCount || 0) + 1; if (res.diffs.length < 40) res.diffs.push({ step: res.steps, what, at: String(at).slice(-200), plain: a, react: b }); };
+  const diff = (what, at, a, b) => { res.diffCount = (res.diffCount || 0) + 1; if (res.diffs.length < 40) res.diffs.push({ step: res.steps, what, at: String(at).slice(-200), plain: a, react: b, before: trace.slice(-8).map((x) => x.slice(-140)) }); };
 
   async function compare(at) {
     let [a, b] = await BOTH(L.eval('__t.snap()'), R.eval('__t.snap()'));
@@ -57,7 +57,8 @@ async function run(job, ch, OL, OR) {
     }
     if (a[2] !== b[2]) {
       const [x, y] = await BOTH(L.eval('__t.kept'), R.eval('__t.kept'));
-      const i = x.findIndex((l, k) => l !== y[k]); diff('saved in the browser', at, (x[i] || '').slice(0, 400), (y[i] || '').slice(0, 400));
+      let i = x.findIndex((l, k) => l !== y[k]); if (i < 0) i = x.length;   /* (or one has more) */
+      diff('saved in the browser', at, (x[i] || '').slice(0, 400), (y[i] || '').slice(0, 400));
     }
   }
   async function look(from) {
@@ -104,6 +105,8 @@ async function run(job, ch, OL, OR) {
   }
   const mask = (x) => String(x).replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:?\d\d)?/g, 'TIME');
   async function finishPart() {
+    /* the page stays a moment before the next start: what it was about to send (a save waits a second or two) goes out */
+    await BOTH(L.eval('__t.settle(3200)'), R.eval('__t.settle(3200)'));
     const [ea, eb] = await BOTH(L.eval('__t.errors'), R.eval('__t.errors'));
     const ua = [...new Set(ea)].sort(), ub = [...new Set(eb)].sort();
     if (String(ua) !== String(ub)) diff('errors', 'part ' + res.starts, ua.filter((x) => !ub.includes(x)), ub.filter((x) => !ua.includes(x)));

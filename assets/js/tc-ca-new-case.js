@@ -3120,9 +3120,9 @@
 
     if (actionBtn) {
       if (isTemplate) {
-        actionBtn.innerHTML = '<span>&#9889; Apply Template &amp; Cascade to RLA</span> &rarr;';
+        actionBtn.innerHTML = '<span>&#9889; Apply Template &amp; Cascade to RPA</span> &rarr;';
       } else {
-        actionBtn.innerHTML = '<span>&#10003; Save &amp; Cascade to RLA</span> &rarr;';
+        actionBtn.innerHTML = '<span>&#10003; Save &amp; Cascade to RPA</span> &rarr;';
       }
     }
   };

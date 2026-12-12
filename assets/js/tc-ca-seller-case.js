@@ -991,11 +991,14 @@
     var keep = {};
     for (var i = 0; i <= 8; i++) keep[i] = window['_caNewSlide' + i];
     var keepCur = window._caNewCurSlide1;
+    /* each step built here sets the sidebar's documents (sideDocs): keep the ones on screen */
+    var keepDocs = _sideDocsMeta;
     [caNewStep0, caNewStep1, caNewStep2, caNewStep3, caNewStep4, caNewStep5, caNewStep6, caNewStep7].forEach(function (fn) {
       try { fn(); } catch (e) {}
     });
     for (var j = 0; j <= 8; j++) window['_caNewSlide' + j] = keep[j];
     window._caNewCurSlide1 = keepCur;
+    _sideDocsMeta = keepDocs;
   }
 
   var _tcMail = { folder: 'inbox', id: null, compose: null, lastFocus: null };

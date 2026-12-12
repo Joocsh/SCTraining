@@ -44,7 +44,7 @@
 /AppFolio/testdrive-appfolio.html     user
 /Docusign/testdrive-docusign.html     user
 /Quialia/testdrive-qualia.html        user
-/roles/transaction-coordinator.html   host
+/roles/transaction-coordinator.html   intro
 /roles/listing-coordinator.html       intro
 /roles/property-manager.html          intro
 /roles/cfo-bookkeeper.html            intro

@@ -3,6 +3,7 @@
    it (links from the roles folder), the "complete the Introduction first"
    note (site.js hid it once the Introduction was done) and the footer.
    ══════════════════════════════════════════════════════════ */
+import { useRef } from 'react';
 import { isIntroDone } from '../../../lib/core.js';
 
 export const ROLE_NAV = {
@@ -11,8 +12,11 @@ export const ROLE_NAV = {
 };
 
 export function RoleNudge() {
+  /* once hidden it stays hidden (site.js hid it and never showed it again), also while Log out leaves */
+  const hid = useRef(false);
+  if (!hid.current && isIntroDone()) hid.current = true;
   return (
-    <div className="fund-nudge" style={isIntroDone() ? { display: 'none' } : undefined}>
+    <div className="fund-nudge" style={hid.current ? { display: 'none' } : undefined}>
       <p><strong>New here?</strong> Complete the Introduction first. It only takes a few minutes and covers what Claude, ChatGPT, and Manus can do before you jump into role practice.</p>
       <a href="../ai.html">Go to Introduction &rarr;</a>
     </div>

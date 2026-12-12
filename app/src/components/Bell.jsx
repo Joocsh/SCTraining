@@ -54,6 +54,16 @@ export default function Bell() {
     db.markRead(ids).then(() => setList(items.map((n) => ({ ...n, read_at: n.read_at || new Date().toISOString() }))));
   };
   const markOne = (n) => { if (!n.read_at) db.markRead([n.id]); };
+  /* one listener on the list, added as sc-db.js added it: a click on an unread item marks it read */
+  const listEl = useRef(null);
+  const onItem = useRef(null);
+  onItem.current = (e) => { const it = e.target.closest('.it'); const n = it && items.find((x) => String(x.id) === it.dataset.id); if (n) markOne(n); };
+  useEffect(() => {
+    const el = listEl.current; if (!el) return undefined;
+    const f = (e) => onItem.current(e);
+    el.addEventListener('click', f);
+    return () => el.removeEventListener('click', f);
+  }, []);
 
   return (
     <div className={'sc-bell' + (open ? ' open' : '')} id="scBell" ref={wrap}>
@@ -63,8 +73,7 @@ export default function Bell() {
       </button>
       <div className="panel" role="dialog" aria-label="Notifications">
         <div className="hd">Notifications<button type="button" data-all="" onClick={markAll}>Mark all as read</button></div>
-        {/* one listener on the list, as sc-db.js had: a click on an unread item marks it read */}
-        <div className="list" onClick={(e) => { const it = e.target.closest('.it'); const n = it && items.find((x) => String(x.id) === it.dataset.id); if (n) markOne(n); }}>
+        <div className="list" ref={listEl}>
           {list === null ? <p className="none">Loading…</p>
             : !items.length ? <p className="none">You are all caught up.</p>
             : items.map((n) => {

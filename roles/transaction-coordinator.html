@@ -2079,7 +2079,7 @@ Your Option Period gives you the unrestricted right to terminate for any reason 
       { type: 'workflow', tag: 'Texas · Real Case', title: '2931 McDonough Way: Full Transaction Workflow',
         desc: 'A real Katy, TX purchase from executed contract through closing: the Option Period, a seller rent-back, and closing day.',
         stepCount: 8,
-        wfLabels: ['Executed Contract', 'Welcome Email', 'Distribute to Parties', 'Option Fee &amp; EMD', 'Option Period Review', 'Repair &amp; Rent-Back', 'Closing Prep', 'Post-Closing'],
+        wfLabels: ['Executed Contract', 'Welcome Email', 'Distribute to Parties', 'Option Fee & EMD', 'Option Period Review', 'Repair & Rent-Back', 'Closing Prep', 'Post-Closing'],
         wfSteps: [ txStep0, txStep1, txStep2, txStep3, txStep4, txStep5, txStep6, txStep7 ],
         wfAfterRender: { 5: function () { txRentBackDecision(); }, 7: function () { wfRenderFinalScore('wf-eval-container', 'tc', 'tx', 4); } } }
     ],
@@ -2091,7 +2091,7 @@ Your Option Period gives you the unrestricted right to terminate for any reason 
       { type: 'workflow', tag: 'New York · Real Case', title: '15 Braintree Crescent: Full Transaction Workflow',
         desc: 'A real Penfield, NY estate sale from accepted offer through closing: a bidding war escalation clause, attorney review, and a delayed executor appointment.',
         stepCount: 8,
-        wfLabels: ['Accepted Offer', 'Attorney Review', 'Distribute to Parties', 'Deposit Confirmation', 'Inspection Waiver', 'Executor &amp; Closing Logistics', 'Closing Prep', 'Post-Closing'],
+        wfLabels: ['Accepted Offer', 'Attorney Review', 'Distribute to Parties', 'Deposit Confirmation', 'Inspection Waiver', 'Executor & Closing Logistics', 'Closing Prep', 'Post-Closing'],
         wfSteps: [ nyStep0, nyStep1, nyStep2, nyStep3, nyStep4, nyStep5, nyStep6, nyStep7 ],
         wfAfterRender: { 5: function () { nyExecutorDecision(); }, 7: function () { wfRenderFinalScore('wf-eval-container', 'tc', 'ny', 4); } } }
     ]
@@ -2917,6 +2917,9 @@ Your Option Period gives you the unrestricted right to terminate for any reason 
 
     function mlsSelectProp(id) {
       mlsPropId = mlsKey + '_' + id;
+      /* a fresh form: no photos or extra room cards from the last listing */
+      vaPhotoList = [];
+      vaRoomCount = 4;
       mlsShowView('form');
       const props = MLS_PROPS[mlsKey] || [];
       const prop = props.find(p => p.id === id);
@@ -3076,8 +3079,10 @@ Your Option Period gives you the unrestricted right to terminate for any reason 
       <input type="hidden" id="vf-${id}-val" value="${isYes ? 'Yes' : 'No'}">
     </div>`;
       } else if (type === 'textarea') {
-        input = `<textarea id="vf-${id}" class="lc-rein-textarea" placeholder="${val || ''}">${val || ''}</textarea>`;
-        if (hint && hint.includes('char')) input += `<div class="rein-charcount" id="vf-${id}-cnt">Characters remaining: ${hint.match(/\d+/)?.[0] || ''}</div>`;
+        /* the counter counts, from the limit the hint names ("Up to 500 characters", "0/250 characters") */
+        const max = hint && hint.includes('char') ? (hint.match(/\d+/g) || ['']).pop() : '';
+        input = `<textarea id="vf-${id}" class="lc-rein-textarea" placeholder="${val || ''}"${max ? ` oninput="vaCountChars('${id}',${max})"` : ''}>${val || ''}</textarea>`;
+        if (hint && hint.includes('char')) input += `<div class="rein-charcount" id="vf-${id}-cnt">Characters remaining: ${max}</div>`;
       } else {
         input = `<input type="${type || 'text'}" id="vf-${id}" class="lc-rein-input" value="${esc(val || '')}" placeholder="">`;
       }
@@ -3267,10 +3272,19 @@ Your Option Period gives you the unrestricted right to terminate for any reason 
     }
 
     let vaRoomCount = 4;
+    const VA_ROOMS_MAX = 40;
     function vaRooms() {
       let roomsHtml = '';
-      for (let i = 1; i <= vaRoomCount; i++) {
-        roomsHtml += `<div class="rein-room-card" id="room-card-${i}">
+      for (let i = 1; i <= vaRoomCount; i++) roomsHtml += vaRoomCard(i);
+      return `<fieldset><legend>Rooms</legend>
+  ${vaf('num-rooms', '# of Rooms', '4', true, 'number')}
+  <div id="rein-rooms-list">${roomsHtml}</div>
+  <button type="button" class="lc-mls-btn outline" style="margin-top:12px" onclick="vaAddRoom()">+ Add Room</button>
+  </fieldset>`;
+    }
+
+    function vaRoomCard(i) {
+      return `<div class="rein-room-card" id="room-card-${i}">
       <div class="rein-room-num">${i}</div>
       <div class="lc-form-grid" style="flex:1">
         <div class="lc-field">
@@ -3293,45 +3307,36 @@ Your Option Period gives you the unrestricted right to terminate for any reason 
         </div>
       </div>
     </div>`;
-      }
-      return `<fieldset><legend>Rooms</legend>
-  ${vaf('num-rooms', '# of Rooms', '4', true, 'number')}
-  <div id="rein-rooms-list">${roomsHtml}</div>
-  <button type="button" class="lc-mls-btn outline" style="margin-top:12px" onclick="vaAddRoom()">+ Add Room</button>
-  </fieldset>`;
     }
+
+    /* the room cards follow # of Rooms (it did nothing before, and + Add Room
+       after it numbered a card twice) */
+    function vaSyncRooms() {
+      const list = document.getElementById('rein-rooms-list');
+      if (!list) return;
+      while (list.children.length < vaRoomCount) {
+        const box = document.createElement('div');
+        box.innerHTML = vaRoomCard(list.children.length + 1);
+        list.appendChild(box.firstElementChild);
+      }
+      while (list.children.length > vaRoomCount) list.lastElementChild.remove();
+    }
+    function vaRoomCountOf(v) { return Math.min(VA_ROOMS_MAX, Math.max(1, parseInt(v) || 4)); }
 
     function vaInitRooms() {
       const numEl = document.getElementById('vf-num-rooms');
       if (numEl) numEl.addEventListener('change', e => {
-        vaRoomCount = parseInt(e.target.value) || 4;
-        vaRenderSection();
+        if (!document.getElementById('rein-rooms-list')) return;
+        vaRoomCount = vaRoomCountOf(e.target.value);
+        e.target.value = vaRoomCount;
+        vaSyncRooms();
       });
     }
     function vaAddRoom() {
+      if (vaRoomCount >= VA_ROOMS_MAX) return;
       vaRoomCount++;
       document.getElementById('vf-num-rooms').value = vaRoomCount;
-      const list = document.getElementById('rein-rooms-list');
-      const i = vaRoomCount;
-      const card = document.createElement('div');
-      card.className = 'rein-room-card'; card.id = 'room-card-' + i;
-      card.innerHTML = `<div class="rein-room-num">${i}</div>
-    <div class="lc-form-grid" style="flex:1">
-      <div class="lc-field"><label>Type</label>
-        <select id="vf-room${i}-type" class="lc-rein-input">
-          <option value="">Select...</option>
-          ${['Bedroom', 'Bathroom', 'Full Bath', 'Half Bath', 'Kitchen', 'Living Room', 'Dining Room', 'Family Room', 'Great Room', 'Den', 'Office', 'Laundry', 'Utility', 'Foyer', 'Garage', 'Other'].map(t => `<option>${t}</option>`).join('')}
-        </select></div>
-      <div class="lc-field"><label>Level</label>
-        <select id="vf-room${i}-level" class="lc-rein-input">
-          <option value="">Select...</option>
-          ${['Basement', 'Lower', 'Main', 'Upper'].map(l => `<option>${l}</option>`).join('')}
-        </select></div>
-      <div class="lc-field"><label>Dimensions</label>
-        <input type="text" id="vf-room${i}-dims" class="lc-rein-input" placeholder="e.g. 12x14">
-      </div>
-    </div>`;
-      list.appendChild(card);
+      vaSyncRooms();
     }
 
     function vaMarketing() {
@@ -3498,7 +3503,8 @@ Your Option Period gives you the unrestricted right to terminate for any reason 
       const grid = document.getElementById('va-photo-grid');
       const info = document.getElementById('va-photo-info');
       if (!grid) return;
-      Array.from(files).forEach(f => {
+      /* no more than 25, also when many are chosen at once (they load later) */
+      Array.from(files).slice(0, Math.max(0, 25 - vaPhotoList.length)).forEach(f => {
         if (vaPhotoList.length >= 25) return;
         const reader = new FileReader();
         reader.onload = e => {
@@ -4045,9 +4051,18 @@ Your Option Period gives you the unrestricted right to terminate for any reason 
       if (!saved) return;
       try {
         const data = JSON.parse(saved);
+        /* the room cards first, so their fields are there to fill */
+        if (data['vf-num-rooms'] && document.getElementById('rein-rooms-list')) {
+          vaRoomCount = vaRoomCountOf(data['vf-num-rooms']);
+          vaSyncRooms();
+        }
         Object.entries(data).forEach(([id, val]) => {
           const el = document.getElementById(id);
-          if (el && val !== undefined) el.value = val;
+          if (el && val !== undefined) {
+            el.value = val;
+            /* its character counter shows the restored text */
+            if (el.tagName === 'TEXTAREA' && el.oninput) el.oninput();
+          }
         });
       } catch (e) { }
       // Restore editor
@@ -4063,7 +4078,8 @@ Your Option Period gives you the unrestricted right to terminate for any reason 
 
     function mlsAttachAutoSave() {
       const form = document.getElementById('mls-form');
-      if (!form) return;
+      if (!form || form._mlsAutoSave) return;
+      form._mlsAutoSave = true;   /* once: the form element stays, its sections change */
       let saveTimer;
       form.addEventListener('input', () => {
         clearTimeout(saveTimer);
@@ -4555,7 +4571,8 @@ Your Option Period gives you the unrestricted right to terminate for any reason 
 
   function taxBackToMls() {
     closePanel('tax');
-    setTimeout(() => _showPanelOnly('mls'), 50);
+    /* at once: the start screen comes back when no panel is open a moment after closePanel */
+    _showPanelOnly('mls');
   }
 
   function taxFill(addr, state) {
@@ -4739,7 +4756,7 @@ Your Option Period gives you the unrestricted right to terminate for any reason 
         </div>
       </div>
       <div class="tax-record-card" style="opacity:.4">
-        <div class="tax-record-header"><div class="tax-record-addr">${addr}</div><div class="tax-record-sub">No training record on file for this address</div></div>
+        <div class="tax-record-header"><div class="tax-record-addr">${esc(addr)}</div><div class="tax-record-sub">No training record on file for this address</div></div>
       </div>`;
       const btn = document.getElementById('tax-back-to-mls-btn');
       if (btn) btn.style.display = _taxFromMls ? '' : 'none';

@@ -26,7 +26,7 @@ const S = '/dev/flows/settings.js', A = '/dev/flows/associates.js', H = '/dev/fl
 const REWRITTEN = ['/testdrive-followupboss.html', '/testdrive-propertymanager.html', '/testdrive-sierra.html',
   '/testdrive-turbotenant.html', '/AppFolio/testdrive-appfolio.html', '/Quialia/testdrive-qualia.html', '/QuickBooks/testdrive-quickbooks.html',
   '/Docusign/testdrive-docusign.html',
-  '/roles/listing-coordinator.html', '/roles/property-manager.html',
+  '/roles/transaction-coordinator.html', '/roles/listing-coordinator.html', '/roles/property-manager.html',
   '/roles/cfo-bookkeeper.html', '/roles/lead-manager.html', '/roles/admin-social.html'];
 const HOSTED = ['/testdrive-followupboss.html', '/testdrive-propertymanager.html', '/testdrive-sierra.html',
   '/testdrive-turbotenant.html', '/QuickBooks/testdrive-quickbooks.html', '/AppFolio/testdrive-appfolio.html',
@@ -66,7 +66,6 @@ export const CASES = [
   ...GUIDES.map((g) => ({ key: 'guide ' + g, page: '/guides/' + g + '.html', mod: P, person: 'paula.admin' })),
   /* the hosted test drives and role simulations: a walk through the first 60 controls of each */
   ...HOSTED.map((p) => ({ key: 'hosted ' + p.replace(/^.*\//, '').replace('.html', ''), page: p, mod: H, person: 'paula.admin', min: 3 })),
-  { key: 'hosted transaction-coordinator associate', page: '/roles/transaction-coordinator.html', mod: H, person: 'ana', min: 3 },
   { key: 'hosted lead-manager first visit', page: '/roles/lead-manager.html', mod: H, person: 'ben', min: 3 }
 ];
 

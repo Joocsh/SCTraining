@@ -86,8 +86,10 @@ export function useSimResume(role, wf = {}) {
   const W = useRef(wf); W.current = wf;
   const [offer, setOffer] = useState(null);
   const [styled, setStyled] = useState(false);   /* its <style> stayed once added */
-  const me = currentUser();
-  const KEY = me ? 'scc_simcase__' + role + '__' + me.id : null;
+  /* who it is was read once, when the page loaded (sim-resume.js): Log out does not stop the saving */
+  const keyRef = useRef(null);
+  if (!keyRef.current) { const me = currentUser(); if (me) keyRef.current = 'scc_simcase__' + role + '__' + me.id; }
+  const KEY = keyRef.current;
   const S = useRef({ last: null, timer: null });
 
   function snapshot(now) {

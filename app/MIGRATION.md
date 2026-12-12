@@ -191,6 +191,7 @@ Status: ✅ in React and verified · ⏳ next · — not started.
 | 17b | Simulation: CFO & Bookkeeper | 657 | intro (and assigned) | Step B: React, `roles/CfoBookkeeper.jsx` with its quiz and prompts in `roles/cfo-data.js`, on the shared engine `roles/engine.jsx` (was `workflow.js` and `role-shell.js`) and the start screen `roles/hub.jsx` (was `role-hub.js`); section 8. Explored with `dev/built/deep.mjs` at desktop / phone width: 131 / 127 controls (921 / 1,750 actions, 36 / 45 writes), and walked with `dev/built/walk.mjs` from the start screen through the whole case (a wrong decision first, both emails sent short and then right, the notepad, restart and exit), Prompt Practice with search and copy, the quiz to its result and the rail (75 steps), at both widths; no differences. One fault fixed (section 6) | ✅ |
 | 17c | Simulation: Property Manager | 681 | intro (and assigned) | Step B: React, `roles/PropertyManager.jsx` with its quiz and prompts in `roles/pm-data.js`, on the shared engine and the dashboard parts the CFO, Property Manager and Lead Manager pages share (`roles/dash.jsx`). Its Case Simulator card opens the Property Manager test drive inside the shell, as before; the page's own seven-step leasing case stays outside the shell, where the plain page left it (nothing on the page opens it). Explored with `dev/built/deep.mjs` at desktop / phone width: 98 / 90 controls (1,833 / 1,419 actions), and walked with `dev/built/walk.mjs` from the start screen through the test drive in the shell, Prompt Practice with search and copy, the quiz with wrong answers to its result, the resources and the rail (42 steps), at both widths; no differences | ✅ |
 | 17d | Simulation: Lead Manager | 656 + 750 | intro (and assigned) | Step B: React, `roles/LeadManager.jsx` with its two SOP cases, quiz, prompts and styles in `roles/lead-data.js` (the case simulator was `roles/lead-manager-sim.js`). Explored with `dev/built/deep.mjs` at desktop / phone width: 104 / 103 controls (1,834 / 2,058 actions); walked with `dev/built/walk.mjs` through both cases to their results (wrong, partial and right answers in the first, all right in the second, retried and left), Prompt Practice, the quiz to its result, the resources and the rail (105 steps), at both widths; no differences | ✅ |
+| 17e | Simulation: Transaction Coordinator | 5,070 + 17,454 | intro (and assigned) | Step B: React, `roles/TransactionCoordinator.jsx` with everything specific to it in `roles/tc/` (the Case Simulator with the Texas and New York cases and the Virginia, California buyer and California seller case files, each with its mail app, zipForm, SkySlope and decks; MLS Practice; Tax Records; the dashboard and the reference library; section 8), on the shared quiz, Prompt Practice, start screen and store (`engine.jsx` unchanged). Explored with `dev/built/deep.mjs` at desktop / phone width: as an admin 1,945 / 2,575 controls (6,002 / 6,339 actions, 727 / 408 writes), as an associate 1,967 / 2,585 controls (6,002 / 6,352 actions, 771 / 419 writes), the same writes; walked with `dev/built/walk.mjs` (`walks/tc.mjs`): Texas (81 steps), New York (67), the dashboard and its panels (82), MLS Practice in every state (189), Virginia on `?instructor=1` (322), the California seller case to its end (532) and left midway (520), and the California buyer case to its end (473): 2,266 steps at each width; no differences. The CFO, Property Manager, Lead Manager and Admin & Social pages explored again after the shared parts and the checker changed: no differences. Faults fixed in both versions (section 6) | ✅ |
 | 17f | Simulation: Listing Coordinator | 8,632 | intro (and assigned) | Step B: React, `roles/ListingCoordinator.jsx` with the page's own engine in `roles/listing-*.jsx`: the Case Simulator (`listing-wf.jsx`, the four cities' cases in `listing-case-*.jsx`), MLS Practice (`listing-mls.jsx`, `listing-fields.jsx`, `listing-form-*.jsx`), Tax Records (`listing-tax.jsx`), its styles and data copied verbatim (`listing-css-*.js`, `listing-data.js`, `listing-tax-data.js`); the case steps and form sections were converted once by `dev/convert/listing.py` (section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: 2,594 / 2,244 controls (4,126 / 6,000 actions, 34 / 32 writes); walked with `dev/built/walk.mjs` from the section list (the fault below) through the four cities' cases to their final score (a document, wrong turns, an email sent short and then right, the price decision answered wrong, the jumps into MLS Practice), MLS Practice in the four markets (toggles, rooms, the remarks editor, photos, validation, the section list), Tax Records (the four records, a typed address with no record, an empty search), Prompt Practice with search and copy, the quiz to its result, the reference library and the rail (219 steps), at both widths; no differences. One fault fixed (section 6) | ✅ |
 
 ## 6. Differences on purpose
@@ -293,6 +294,19 @@ Status: ✅ in React and verified · ⏳ next · — not started.
   Practice showed nothing at all. They now start themselves the first time they open (`PANEL_ON_OPEN` in
   `roles/listing-coordinator.html`, `A.onOpen` in `roles/ListingCoordinator.jsx`); once started they keep
   their place, as before.
+  person wrote into the page as HTML; React shows it as text. The same unless someone types HTML.
+- **Transaction Coordinator: faults fixed** in both the React page and the plain files
+  (`roles/transaction-coordinator.html`, `assets/js/tc-ca-new-case.js`, `assets/js/tc-ca-seller-case.js`):
+  the Texas and New York step chips showed "Option Fee &amp;amp; EMD" (the labels were written as HTML and
+  shown as text); Tax Records' "Back to Listing" was covered by the start screen (the MLS panel came back 50 ms
+  after the Tax panel closed, and the start screen comes back when no panel is open; it now opens at once); the
+  address typed into Tax Records went into the page as HTML; in MLS Practice, a new listing kept the photos and
+  the extra room cards of the last one, choosing many photos at once could pass the limit of 25, "# of Rooms"
+  did nothing (and "+ Add Room" after it numbered a card twice; both now follow the number, up to 40), the
+  character counters never counted, and the form saved itself once more every time it was opened; the
+  California buyer's RPA button said "Cascade to RLA" (the seller's form); and the California seller's
+  Step 1 Documents tab showed Step 8's documents (the email bodies are collected by building every step,
+  and each build set the list).
 
 **Found by testing the compiled site:**
 - **The "Continue where you left off?" card could vanish.** On a role simulation, `sim-resume.js` shows the card
@@ -430,6 +444,35 @@ the site. Rewriting them by hand would risk changing them, so they move in two s
   shared shell, start screen and resume card. Its markup was converted once from the page's template strings by
   `app/dev/convert/listing.py` (the steps of the four cases and the MLS form sections); its styles and data were
   copied verbatim (`listing-css-*.js`, `listing-data.js`, `listing-tax-data.js`).
+  The Transaction Coordinator has no section rail and its own `workflow.js` (the pipeline in the panel's
+  header, a state picker before the cards, the shared date picker, three case files with their own mail
+  app, zipForm, SkySlope and modals), so `roles/TransactionCoordinator.jsx` takes only the quiz, Prompt
+  Practice, the hub and the store from the engine (`engine.jsx` is unchanged) and keeps the rest in
+  `roles/tc/`: `actions.js` (what `workflow.js` did there), `SimPanel.jsx`, `Dash.jsx`, `Tax.jsx`,
+  `mls/` (MLS Practice, was `rein-va-form.js` and `rein-va-features.js`), the Texas and New York cases
+  (`tx.jsx`, `ny.jsx`) and one folder per case file (`va/`, `seller/`, `canew/`, was `tc-va-case.js`,
+  `tc-ca-seller-case.js`, `tc-ca-new-case.js`). Each case file says how to install, reset, save and
+  restore itself (its `index.js`); what the plain files put on `window` and read from each other is
+  `E.g`, and what they appended to `<body>` (mail, modals, the date picker) is drawn in that order by
+  `Layers.jsx`. The plain page wrote a step into `#wf-body` only when it showed one, and left the last
+  one there, hidden, when the case was left; the React page keeps it too, because the panel's scroll
+  position on the next start depends on it.
+  The Introduction note of the role pages (`RoleNudge`) now stays hidden once hidden, as `site.js` hid it
+  once: an associate's Log out no longer shows it while the page leaves. The "Continue where you left off?"
+  saving (`roles/resume.jsx`) reads who it is once, when the page loads, as `sim-resume.js` did: after
+  Log out it still saves under that person, as before.
+  The checker now names each start-up listener apart (the three case files have the same `init`), its
+  "no animations" rule also beats a page's own `transition: … !important` (the TC rail and sidebar), it
+  lets scroll events arrive before it lists the controls or acts on one (its own scroll to the top before
+  each comparison, and bringing a control into view: the TC date picker closes on scroll, and whether it
+  was still open depended on the browser's frame timing), it lets the browser draw a frame between two
+  timers that are a frame or more apart, as a browser does (its clock ran the 150 ms and 100 ms steps of the
+  library's "Practice the … MLS entry" links back to back, and the plain page alone then moved the MLS form
+  18 px by scroll anchoring; with the frames between, neither does), it lets the clock run three seconds at the end of
+  each part before it compares the requests (a case save waits 1.5 s and the outbox 0.6 s; whether it went
+  out before the next start depended on how long the first send took), its differences carry the last
+  eight actions before them (`before`), and a walk can open its own address (`steps.page`: the Virginia
+  walk uses `?instructor=1`).
   Each one is checked on the compiled site against its plain page: `dev/built/deep.mjs` explores it (it now
   counts a React `onClick` as the plain `onclick`, treats `#root` as `<body>`, names controls by the text as
   shown, and leaves out the session reads above), and `dev/built/walk.mjs` plays the case to the end in the

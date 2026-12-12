@@ -8,7 +8,8 @@
    after each one the whole page, what it saved in the browser, where a click
    would go and the messages must be the same, and so must the controls.
    A step is  'pattern'  or  ['pattern', ms]  (then let the clock run ms more),
-   or  { wait: ms },  or  { do: 'pattern', value: 'what to type' }  (add  pause: ms  to let real time pass and then wait until both pages are still, for a smooth scroll);  a pattern starting with ? may be missing. Results: dev/built/results/walk-<name>-<size>.json
+   or  { wait: ms },  or  { do: 'pattern', value: 'what to type' }  (add  pause: ms  to let real time pass and then wait until both pages are still, for a smooth scroll);  a pattern starting with ? may be missing.
+   A walk opens the file's  page,  or its own when its list of steps carries one (steps.page). Results: dev/built/results/walk-<name>-<size>.json
    ══════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,14 +37,15 @@ for (const size of sizes) for (const [wname, steps] of Object.entries(walks).fil
   const inject = fs.readFileSync(path.join(here, 'inpage.js'), 'utf8').replace('__BASE__', String(Date.now()));
   const o = { ...SIZES[size], inject, block: BLOCK };
   const L = await ch.page(o), R = await ch.page(o);
-  const res = { page, walk: wname, size, steps: 0, diffs: [], stuck: null, trace: [] };
+  const at = steps.page || page;
+  const res = { page: at, walk: wname, size, steps: 0, diffs: [], stuck: null, trace: [] };
   const diff = (what, at, a, b) => { res.diffs.push({ step: res.steps, what, at, plain: a, react: b }); };
   await BOTH(signIn(L, OL, person), signIn(R, OR, person));
   for (const [p, O] of [[L, OL], [R, OR]]) {
     await p.goto(O + '/__blank');
     await p.eval(`(async () => { for (const st of [localStorage, sessionStorage]) Object.keys(st).filter((k) => !/^(__|scc_|sb-)/.test(k)).forEach((k) => st.removeItem(k)); await fetch('/__fake/reset', { method: 'POST' }); })()`);
   }
-  await BOTH(L.goto(OL + page), R.goto(OR + page));
+  await BOTH(L.goto(OL + at), R.goto(OR + at));
   await wait(300);
   const t0 = Math.floor(Date.now() / 60000) * 60000;
   const go = async (p) => { for (let i = 0; i < 20; i++) { try { return await p.eval('__t.start(' + t0 + ')'); } catch (e) { if (i === 19) throw e; await wait(500); } } };
