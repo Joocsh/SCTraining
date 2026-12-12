@@ -10,7 +10,6 @@ const FILES = import.meta.glob([
   '!../../../testdrive-followupboss.html',
   '../../../QuickBooks/testdrive-quickbooks.html',
   '../../../Docusign/testdrive-docusign.html',
-  '../../../Quialia/testdrive-qualia.html',
   '../../../roles/*.html',
   '!../../../roles/admin-social.html',   /* in React now: pages/user/roles */
   '!../../../roles/cfo-bookkeeper.html',

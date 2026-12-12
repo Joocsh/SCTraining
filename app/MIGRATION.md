@@ -177,6 +177,7 @@ Status: ✅ in React and verified · ⏳ next · — not started.
 | 14c | Test drive: TurboTenant | 1,976 | user | Step B: React, `testdrives/TurboTenant.jsx` and `TurboTenantViews.jsx` (section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: 532 / 548 controls (3,280 / 3,410 actions), and walked with `dev/built/walk.mjs` through every screen and every form, sent wrong first and then right (133 steps), at both widths; no differences. Three faults were fixed (section 6) | ✅ |
 | 14d | Test drive: FollowUpBoss | 2,341 | user | Step B: React, `testdrives/FollowUpBoss.jsx` with its data in `followupboss-data.js` (section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: 848 / 794 controls (3,013 / 2,953 actions, 133 writes), and walked with `dev/built/walk.mjs` through every section and every form, sent wrong first and then right (184 steps: lists, filters, columns, a lead's record, claiming a pond lead, the inbox, tasks, calendar, reporting, every Admin panel and builder, notifications, settings and the tour), at both widths; no differences. Two faults were fixed (section 6) |
 | 14e | Test drive: AppFolio | 19,156 | user | Step B: React, `testdrives/appfolio/` (section 8): the simulator in `app.jsx` (was `appfolio-app.js`, `appfolio-shell.js` and `appfolio-selftest.js`), its walkthrough engine in `engine.jsx`, the lesson and product data in `data.js` and `catalog.js`. Explored with `dev/built/deep.mjs` at desktop / phone width: 1,372 / 1,345 controls (5,063 / 4,791 actions, 133 / 132 writes), and walked with `dev/built/walk.mjs` through every section and tab and every form, sent wrong first and then right (384 steps: the tour, dashboard, calendar, a lesson walkthrough with its question, properties, units, a work order and its vendor invoice, residents, payments and late fees, owners and draws, guest cards, applications and screening, leases, renewals and move-out, vacancies, maintenance quick creates and bulk actions, accounting, reporting, communication, global search, the sandbox / training switch and the graded exercises: a review, scenarios, a triage, a deposit reconciliation and a written reply), at both widths; no differences. Two faults were fixed (section 6). Still records the last page, as before |
+| 14f | Test drive: Qualia | ~20,000 | user | Step B: React, `testdrives/qualia/` (section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: 3,052 / 2,728 controls (6,002 actions each, 262 / 189 writes); at phone width no differences; at desktop the lesson's "Restart this lesson" button could not be matched by name (its timer number, section 6) and the two runs parted ways until the next start, so the desktop run was done again with `dev/convert/qualia-mkdeep.mjs`, which leaves that number out of the names: 2,985 controls, 6,002 actions, one difference, the colour of a row's pulse animation read a moment apart (0.082 against 0.08), which the test's clock does not drive. Walked with `dev/built/walk.mjs` through every screen and every form, sent wrong first and then right (614 steps: the tour and its opt-out, an order's 39 tabs and side panel, Contacts, Calendar, Accounting, Reports, Compliance and Admin, the orders list with its filters, wizard, quote, edit and delete, the forms inside an order, the top bar, lesson 1 done by hand and every step of the ten lessons), and through the final exam (`dev/convert/qualia-exam.mjs`, all 20 questions and the result), at both widths; no differences but the exam reset button's timer number (section 6). No fault was found in the plain page |
 | 15 | QuickBooks | ~17k | host | Step A: hosted. Walk of 44 steps; explored 2,672 / 2,757 controls (6,000 actions at each width); only the test's "86m / 87m" label differs | ✅ hosted |
 | 16 | AppFolio, DocuSign, Qualia | ~20k–29k each | host | Step A: hosted. Walks of 41, 25 and 21 steps; explored at desktop / phone width: AppFolio 1,958 / 1,805 controls (148 / 133 writes), DocuSign 2,618 / 2,173 (132 / 132), Qualia 2,458 / 2,679 (119 / 51); no differences but Qualia's tab highlight (see above) | ✅ hosted |
 | 17 | Role simulations: TC, Listing, PM, CFO, Lead, Admin & Social | 136–8,632 | host (the pages check the Introduction and the assignment themselves) | Step A: hosted, **Gerald's files unchanged**. Walks: TC 61 steps (admin) and as an associate, Listing 14, PM 13, CFO 13, Lead 13 and as a first-time visitor (sent to the Introduction, as before), Admin & Social 26. Explored at desktop / phone width: TC 2,636 / 2,532 controls as an admin and 2,646 / 2,617 as an associate (up to 7,943 actions and 532 writes), Listing 2,525 / 2,535, PM 98 / 90, CFO 131 / 127, Lead 104 / 103, Admin & Social 30 / 30; the same writes, including the case resume (`sim-resume.js`). Step B (React) follows the test drives: Gerald is no longer on the team and the owner of the site took over these files (December 10, 2026) | ✅ hosted |
@@ -234,6 +235,18 @@ Status: ✅ in React and verified · ⏳ next · — not started.
   did nothing when clicked (it called `afRunSearchHit`, which never existed; it now opens the record, as Enter
   already did), and the select-all box above the Inspections and Inventory tables threw on every click
   (`afToggleAllRows` was never defined; it now ticks or clears every row the table shows).
+- **Qualia: the same page, but for what cannot match.** The buttons "Reset my exam attempt" and
+  "Restart this lesson" keep the browser's number for their 3-second timer in `data-timer`; the React page's
+  number is 3 higher, because React itself sets three timers while the page's code loads (it holds back showing
+  a page that has just loaded for up to 300 ms). Nothing reads it but the second click, and it is never shown.
+  Coming back to the page inside the app (Back after leaving it) loads it again, as the plain page was loaded,
+  so the last page is saved once more (the same save). And a few things are still set on the element itself, as the
+  plain page did, because they are the browser's state rather than the page's: what is typed in a field and
+  where the cursor is, the tour's opt-out box, a Next Step button disabled for a step that must be done in
+  place, the `qz-ask-mark` outline on the field a question points at, the `qz-asking` / `qzs-demo` classes on
+  `<body>` and the link made for a CSV download. No fault was found in the plain Qualia page.
+  `dev/built/inpage.js` now leaves `data-timer` out of a control's name (a browser counter, not the page's
+  content), so `deep.mjs` compares these buttons on every page; `qualia-mkdeep.mjs` is no longer needed.
 - **A test drive in React reads the account when it opens.** The app's session reads who is signed in, their
   courses and simulations (three reads); the plain test drive read nothing. Nothing changes on screen.
 - **Text typed into a test drive shows as typed.** The plain test drives put a note, a tag or a message the
@@ -350,6 +363,20 @@ the site. Rewriting them by hand would risk changing them, so they move in two s
   function runs. React removes the old nodes before it adds the new ones, and Chrome then resets the scroll of
   the boxes around a focused element that goes away (`innerHTML` does not); the page keeps those scroll positions
   when it draws a region, so the walkthrough highlight stays where it was.
+- **Qualia** (`testdrives/qualia/`, about 20,000 lines) was converted by script (`dev/convert/qualia*.mjs`),
+  not by hand: each plain file is one module (`qualia-app.jsx`, `qualia-shell.jsx`, `qualia-tour.jsx`,
+  `qualia-selftest.jsx`, the three data files, and `sim-engine.jsx`, a React copy of `assets/js/sim-engine.js`,
+  which AppFolio and DocuSign still load as it is). Every HTML template string became JSX; what the plain code
+  put into an element with `innerHTML` is drawn into that element as a region (`ui.jsx`: `Region`, `setHTML`),
+  so a part is drawn again exactly when the plain page drew it. Elements the plain code added to `<body>`
+  (modals, the walkthrough, toasts) are layers drawn at the end of the page. Text next to a value is joined into
+  one text node (`T()` in `ui.jsx`), because Chrome lays out split text a fraction of a pixel differently. The
+  CSS files are read as they are (`?raw`). The page keeps its saved progress (`qz_va_training_v2`) and its place
+  (`qz_nav_v1` in the tab), and stays the account's last page, as before. The exam can only be reached after
+  the ten lessons, so its walk (`dev/convert/qualia-exam.mjs`) starts with them marked done; it runs with
+  `node dev/convert/qualia-mkexam.mjs`, which writes `qualia-walkpre.mjs`, a copy of `walk.mjs` that saves a
+  walk's `preset` before the page opens. `dev/convert/qualia-mkdeep.mjs` likewise writes a copy of `deep.mjs`
+  that leaves `data-timer` out of the controls' names (section 6), with its results in `results/notimer/`.
 
 **No deploy without review.** The `react` branch is not deployed. Publishing it is a decision to take together,
 after a review of the pages on the server.

@@ -43,7 +43,7 @@
 /QuickBooks/testdrive-quickbooks.html host
 /AppFolio/testdrive-appfolio.html     user
 /Docusign/testdrive-docusign.html     host
-/Quialia/testdrive-qualia.html        host
+/Quialia/testdrive-qualia.html        user
 /roles/transaction-coordinator.html   host
 /roles/listing-coordinator.html       host
 /roles/property-manager.html          intro

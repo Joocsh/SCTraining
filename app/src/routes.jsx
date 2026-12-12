@@ -32,6 +32,7 @@ const RoleCfo = lazy(() => import('./pages/user/roles/CfoBookkeeper.jsx'));
 const RolePm = lazy(() => import('./pages/user/roles/PropertyManager.jsx'));
 const RoleLead = lazy(() => import('./pages/user/roles/LeadManager.jsx'));
 const TdAppFolio = lazy(() => import('./pages/user/testdrives/appfolio/AppFolio.jsx'));
+const TdQualia = lazy(() => import('./pages/user/testdrives/qualia/Qualia.jsx'));
 
 export const COMPONENTS = {
   '/': Home,
@@ -58,9 +59,10 @@ export const COMPONENTS = {
   '/roles/cfo-bookkeeper.html': RoleCfo,
   '/roles/property-manager.html': RolePm,
   '/roles/lead-manager.html': RoleLead,
-  '/AppFolio/testdrive-appfolio.html': TdAppFolio
+  '/AppFolio/testdrive-appfolio.html': TdAppFolio,
+  '/Quialia/testdrive-qualia.html': TdQualia
 };
-/* pages that do not become the account's "last page": these test drives never recorded it (FollowUpBoss and AppFolio did) */
+/* pages that do not become the account's "last page": these test drives never recorded it (FollowUpBoss, AppFolio and Qualia did) */
 export const FORGET = new Set(['/testdrive-propertymanager.html', '/testdrive-sierra.html', '/testdrive-turbotenant.html']);
 /* the AI Lab guides, one route each */
 GUIDES.forEach((name) => { COMPONENTS['/guides/' + name + '.html'] = guide(name); });
