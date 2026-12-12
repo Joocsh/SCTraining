@@ -8,7 +8,7 @@
    after each one the whole page, what it saved in the browser, where a click
    would go and the messages must be the same, and so must the controls.
    A step is  'pattern'  or  ['pattern', ms]  (then let the clock run ms more),
-   or  { wait: ms },  or  { do: 'pattern', value: 'what to type' };  a pattern starting with ? may be missing. Results: dev/built/results/walk-<name>-<size>.json
+   or  { wait: ms },  or  { do: 'pattern', value: 'what to type' }  (add  pause: ms  to let real time pass and then wait until both pages are still, for a smooth scroll);  a pattern starting with ? may be missing. Results: dev/built/results/walk-<name>-<size>.json
    ══════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -56,7 +56,13 @@ for (const size of sizes) for (const [wname, steps] of Object.entries(walks).fil
       const i = x.findIndex((l, k) => l !== y[k]);
       diff('screen (' + x.length + '/' + y.length + ' elements)', at, x.slice(Math.max(i, 0), i + 3), y.slice(Math.max(i, 0), i + 3));
     }
-    if (a[2] !== b[2]) diff('saved in the browser', at, '', '');
+    if (a[2] !== b[2]) {
+      const [x, y] = await BOTH(L.eval('__t.kept'), R.eval('__t.kept'));
+      const i = x.findIndex((l, k) => l !== y[k]);
+      const p = x[i] || '', q = y[i] || ''; let c = 0; while (c < p.length && p[c] === q[c]) c++;
+      const from = Math.max(0, c - 80);
+      diff('saved in the browser', at, (from ? '…' : '') + p.slice(from, from + 400), (from ? '…' : '') + q.slice(from, from + 400));
+    }
     const [l, r] = await BOTH(L.eval('__t.list()'), R.eval('__t.list()'));
     const ks = l.map((x) => x[0]), kr = r.map((x) => x[0]);
     if (String(ks) !== String(kr)) diff('controls', at, ks.filter((x) => !kr.includes(x)).slice(0, 4), kr.filter((x) => !ks.includes(x)).slice(0, 4));
@@ -82,6 +88,17 @@ for (const size of sizes) for (const [wname, steps] of Object.entries(walks).fil
     if (a.left !== b.left) diff('where the click goes', key, a.left, b.left);
     if (String(a.notes) !== String(b.notes)) diff('messages and files', key, a.notes, b.notes);
     if (ms) await BOTH(L.eval('__t.settle(' + ms + ')'), R.eval('__t.settle(' + ms + ')'));
+    /* { do: 'pattern', pause: ms }: real time too (a smooth scroll runs on the browser's clock, not the page's) */
+    if (st && st.pause) {
+      await wait(st.pause);
+      /* and until both pages have stopped moving (a long scroll on a busy machine takes longer) */
+      for (let k = 0; k < 10; k++) {
+        const [a1, b1] = await BOTH(L.eval('__t.snap()'), R.eval('__t.snap()'));
+        await wait(300);
+        const [a2, b2] = await BOTH(L.eval('__t.snap()'), R.eval('__t.snap()'));
+        if (a1[0] === a2[0] && b1[0] === b2[0]) break;
+      }
+    }
     keys = await check(key);
   }
   const [ea, eb] = await BOTH(L.eval('__t.errors'), R.eval('__t.errors'));

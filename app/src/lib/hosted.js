@@ -13,7 +13,8 @@ const FILES = import.meta.glob([
   '!../../../roles/admin-social.html',   /* in React now: pages/user/roles */
   '!../../../roles/cfo-bookkeeper.html',
   '!../../../roles/property-manager.html',
-  '!../../../roles/lead-manager.html'
+  '!../../../roles/lead-manager.html',
+  '!../../../roles/listing-coordinator.html'
 ], { query: '?raw', import: 'default' });
 
 /* the page's address → its file */

@@ -190,6 +190,7 @@ Status: ✅ in React and verified · ⏳ next · — not started.
 | 17b | Simulation: CFO & Bookkeeper | 657 | intro (and assigned) | Step B: React, `roles/CfoBookkeeper.jsx` with its quiz and prompts in `roles/cfo-data.js`, on the shared engine `roles/engine.jsx` (was `workflow.js` and `role-shell.js`) and the start screen `roles/hub.jsx` (was `role-hub.js`); section 8. Explored with `dev/built/deep.mjs` at desktop / phone width: 131 / 127 controls (921 / 1,750 actions, 36 / 45 writes), and walked with `dev/built/walk.mjs` from the start screen through the whole case (a wrong decision first, both emails sent short and then right, the notepad, restart and exit), Prompt Practice with search and copy, the quiz to its result and the rail (75 steps), at both widths; no differences. One fault fixed (section 6) | ✅ |
 | 17c | Simulation: Property Manager | 681 | intro (and assigned) | Step B: React, `roles/PropertyManager.jsx` with its quiz and prompts in `roles/pm-data.js`, on the shared engine and the dashboard parts the CFO, Property Manager and Lead Manager pages share (`roles/dash.jsx`). Its Case Simulator card opens the Property Manager test drive inside the shell, as before; the page's own seven-step leasing case stays outside the shell, where the plain page left it (nothing on the page opens it). Explored with `dev/built/deep.mjs` at desktop / phone width: 98 / 90 controls (1,833 / 1,419 actions), and walked with `dev/built/walk.mjs` from the start screen through the test drive in the shell, Prompt Practice with search and copy, the quiz with wrong answers to its result, the resources and the rail (42 steps), at both widths; no differences | ✅ |
 | 17d | Simulation: Lead Manager | 656 + 750 | intro (and assigned) | Step B: React, `roles/LeadManager.jsx` with its two SOP cases, quiz, prompts and styles in `roles/lead-data.js` (the case simulator was `roles/lead-manager-sim.js`). Explored with `dev/built/deep.mjs` at desktop / phone width: 104 / 103 controls (1,834 / 2,058 actions); walked with `dev/built/walk.mjs` through both cases to their results (wrong, partial and right answers in the first, all right in the second, retried and left), Prompt Practice, the quiz to its result, the resources and the rail (105 steps), at both widths; no differences | ✅ |
+| 17f | Simulation: Listing Coordinator | 8,632 | intro (and assigned) | Step B: React, `roles/ListingCoordinator.jsx` with the page's own engine in `roles/listing-*.jsx`: the Case Simulator (`listing-wf.jsx`, the four cities' cases in `listing-case-*.jsx`), MLS Practice (`listing-mls.jsx`, `listing-fields.jsx`, `listing-form-*.jsx`), Tax Records (`listing-tax.jsx`), its styles and data copied verbatim (`listing-css-*.js`, `listing-data.js`, `listing-tax-data.js`); the case steps and form sections were converted once by `dev/convert/listing.py` (section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: 2,594 / 2,244 controls (4,126 / 6,000 actions, 34 / 32 writes); walked with `dev/built/walk.mjs` from the section list (the fault below) through the four cities' cases to their final score (a document, wrong turns, an email sent short and then right, the price decision answered wrong, the jumps into MLS Practice), MLS Practice in the four markets (toggles, rooms, the remarks editor, photos, validation, the section list), Tax Records (the four records, a typed address with no record, an empty search), Prompt Practice with search and copy, the quiz to its result, the reference library and the rail (219 steps), at both widths; no differences. One fault fixed (section 6) | ✅ |
 
 ## 6. Differences on purpose
 
@@ -255,7 +256,14 @@ Status: ✅ in React and verified · ⏳ next · — not started.
 - **A test drive in React reads the account when it opens.** The app's session reads who is signed in, their
   courses and simulations (three reads); the plain test drive read nothing. Nothing changes on screen.
 - **Text typed into a test drive shows as typed.** The plain test drives put a note, a tag or a message the
-  person wrote into the page as HTML; React shows it as text. The same unless someone types HTML.
+  person wrote into the page as HTML; React shows it as text. The same unless someone types HTML. So does the
+  address typed into the Listing Coordinator's Tax Records search when there is no record for it.
+- **Listing Coordinator: the Case Simulator and MLS Practice start when opened from the section list.** The
+  shell's list opens a panel without the page's own start-up (`openPanel` had it; the shell replaced it), so
+  opened from the list before the start screen had opened them, the Case Simulator showed no cities and MLS
+  Practice showed nothing at all. They now start themselves the first time they open (`PANEL_ON_OPEN` in
+  `roles/listing-coordinator.html`, `A.onOpen` in `roles/ListingCoordinator.jsx`); once started they keep
+  their place, as before.
 
 **Found by testing the compiled site:**
 - **The "Continue where you left off?" card could vanish.** On a role simulation, `sim-resume.js` shows the card
@@ -284,6 +292,17 @@ The goal is "exactly as before", so these stay as they are unless a fix is asked
   is drawn behind the e-mail dialog. The React page does the same.
 - **QuickBooks, Sierra, TurboTenant and Property Manager** do not check the session themselves. The server's gate
   protects them.
+- **Listing Coordinator: the playbook cards do nothing.** The four "Open Playbook" cards in the reference
+  library call `openPlaybookModal`, which the page never defined: a click is a script error and nothing opens.
+  The "Back to Listing" button of Tax Records never shows (the shell's list does not mark a visit from the MLS
+  form), and the panels' own Back buttons are hidden by the shell, as on every role page: a form left open in
+  MLS Practice is left by the section list or the start screen.
+- **Listing Coordinator: Prompt Practice's Copy button can stay on "Copied!".** It goes back to the label it
+  had when clicked, so a second click within two seconds leaves "Copied!" until another prompt is chosen (the
+  fault fixed in the guides, section 6; kept here).
+- **Listing Coordinator: the number of rooms carries from one MLS form to the next.** The page keeps one room
+  count (`vaRoomCount`) for every form: a form opens with as many room cards as the last one had, and an added
+  room takes the next number of that count, even when the cards shown stop earlier.
 - **From a guide, a simulation link before the Introduction is finished** goes to `guides/ai.html?locked=simulations`,
   which does not exist (`site.js` writes the address relative to the page). The React guides do the same.
 
@@ -370,10 +389,19 @@ the site. Rewriting them by hand would risk changing them, so they move in two s
   Text that mixes words and numbers is put into the page as one string: React writes `+{a} / {b} pts` as
   several text nodes, and the browser measures text across nodes a fraction of a pixel wider, enough to
   change how a narrow row wraps on a phone.
+  The Listing Coordinator page never loaded `workflow.js`: it had its own simulator (four cities, one
+  eight-step case each, written as HTML strings), MLS Practice (the REIN, HAR, CRMLS and NYSAMLS forms, with
+  `rein-va-form.js` and `rein-va-features.js`), Tax Records and its own quiz and prompts. Its React version keeps
+  that engine in `roles/listing-*.jsx` (one store, `E.lc`, changed by the page's own functions) and uses only the
+  shared shell, start screen and resume card. Its markup was converted once from the page's template strings by
+  `app/dev/convert/listing.py` (the steps of the four cases and the MLS form sections); its styles and data were
+  copied verbatim (`listing-css-*.js`, `listing-data.js`, `listing-tax-data.js`).
   Each one is checked on the compiled site against its plain page: `dev/built/deep.mjs` explores it (it now
   counts a React `onClick` as the plain `onclick`, treats `#root` as `<body>`, names controls by the text as
   shown, and leaves out the session reads above), and `dev/built/walk.mjs` plays the case to the end in the
-  order it needs (the walks are in `dev/built/walks/`), comparing the whole page after every step.
+  order it needs (the walks are in `dev/built/walks/`), comparing the whole page after every step (a step can
+  also let real time pass until both pages are still, for a smooth scroll, which runs on the browser's clock
+  rather than the page's).
   AppFolio's scripts shared one global scope, so `testdrives/appfolio/app.jsx` is one module in the same order;
   each element the plain page filled with `innerHTML` is a region (`bus.js`) drawn again only when its render
   function runs. React removes the old nodes before it adds the new ones, and Chrome then resets the scroll of

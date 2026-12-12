@@ -4018,6 +4018,17 @@
       if (id === 'quiz') quizStop();
     }
 
+    /* The shell's section list opens a panel without openPanel's start-up: the
+       simulator and MLS Practice start themselves the first time (MIGRATION.md section 6). */
+    window.PANEL_ON_OPEN = window.PANEL_ON_OPEN || {};
+    window.PANEL_ON_OPEN.sim = function () {
+      if (!document.querySelector('#sim-state-bar button')) simInit();
+    };
+    window.PANEL_ON_OPEN.mls = function () {
+      var views = ['states', 'props', 'detail', 'form'].map(function (v) { return document.getElementById('mls-view-' + v); });
+      if (views.every(function (el) { return el && el.style.display === 'none'; })) mlsInit();
+    };
+
     /* ═══════════════════════════════════════════════════════════
        CASE SIMULATOR
        ═══════════════════════════════════════════════════════════ */
