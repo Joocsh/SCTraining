@@ -33,6 +33,7 @@ const RolePm = lazy(() => import('./pages/user/roles/PropertyManager.jsx'));
 const RoleLead = lazy(() => import('./pages/user/roles/LeadManager.jsx'));
 const TdAppFolio = lazy(() => import('./pages/user/testdrives/appfolio/AppFolio.jsx'));
 const TdQualia = lazy(() => import('./pages/user/testdrives/qualia/Qualia.jsx'));
+const TdQuickBooks = lazy(() => import('./pages/user/testdrives/QuickBooks.jsx'));
 
 export const COMPONENTS = {
   '/': Home,
@@ -60,9 +61,10 @@ export const COMPONENTS = {
   '/roles/property-manager.html': RolePm,
   '/roles/lead-manager.html': RoleLead,
   '/AppFolio/testdrive-appfolio.html': TdAppFolio,
-  '/Quialia/testdrive-qualia.html': TdQualia
+  '/Quialia/testdrive-qualia.html': TdQualia,
+  '/QuickBooks/testdrive-quickbooks.html': TdQuickBooks
 };
 /* pages that do not become the account's "last page": these test drives never recorded it (FollowUpBoss, AppFolio and Qualia did) */
-export const FORGET = new Set(['/testdrive-propertymanager.html', '/testdrive-sierra.html', '/testdrive-turbotenant.html']);
+export const FORGET = new Set(['/testdrive-propertymanager.html', '/testdrive-sierra.html', '/testdrive-turbotenant.html', '/QuickBooks/testdrive-quickbooks.html']);
 /* the AI Lab guides, one route each */
 GUIDES.forEach((name) => { COMPONENTS['/guides/' + name + '.html'] = guide(name); });

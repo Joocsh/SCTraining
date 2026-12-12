@@ -142,6 +142,10 @@ because of the test itself, never in what the page shows or saves:
   set while the page was still loading can fire one step apart, so the date picker or a menu item differs for a
   few steps, and a save still waiting in the queue when a part ends is sent in a later part (the same data on
   both). A second run of the four TC jobs found these at other steps, never the same one twice.
+- a run longer than an hour (QuickBooks in React, 116 and 161 minutes): the practice server's sign-in token
+  lasts one real hour, so the app's session renews it (`POST /auth/v1/token?grant_type=refresh_token`) while
+  the test's clock runs ahead; the plain test drive has no session to renew. Shorter runs never see it.
+  `deep.mjs` now leaves that renewal out, like the session's reads.
 
 1. Open `/__legacy/<page>`, which is the original page, and save a snapshot.
 2. Open the React page in the same tab and save a second snapshot.
@@ -179,6 +183,7 @@ Status: ✅ in React and verified · ⏳ next · — not started.
 | 14e | Test drive: AppFolio | 19,156 | user | Step B: React, `testdrives/appfolio/` (section 8): the simulator in `app.jsx` (was `appfolio-app.js`, `appfolio-shell.js` and `appfolio-selftest.js`), its walkthrough engine in `engine.jsx`, the lesson and product data in `data.js` and `catalog.js`. Explored with `dev/built/deep.mjs` at desktop / phone width: 1,372 / 1,345 controls (5,063 / 4,791 actions, 133 / 132 writes), and walked with `dev/built/walk.mjs` through every section and tab and every form, sent wrong first and then right (384 steps: the tour, dashboard, calendar, a lesson walkthrough with its question, properties, units, a work order and its vendor invoice, residents, payments and late fees, owners and draws, guest cards, applications and screening, leases, renewals and move-out, vacancies, maintenance quick creates and bulk actions, accounting, reporting, communication, global search, the sandbox / training switch and the graded exercises: a review, scenarios, a triage, a deposit reconciliation and a written reply), at both widths; no differences. Two faults were fixed (section 6). Still records the last page, as before |
 | 14f | Test drive: Qualia | ~20,000 | user | Step B: React, `testdrives/qualia/` (section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: 3,052 / 2,728 controls (6,002 actions each, 262 / 189 writes); at phone width no differences; at desktop the lesson's "Restart this lesson" button could not be matched by name (its timer number, section 6) and the two runs parted ways until the next start, so the desktop run was done again with `dev/convert/qualia-mkdeep.mjs`, which leaves that number out of the names: 2,985 controls, 6,002 actions, one difference, the colour of a row's pulse animation read a moment apart (0.082 against 0.08), which the test's clock does not drive. Walked with `dev/built/walk.mjs` through every screen and every form, sent wrong first and then right (614 steps: the tour and its opt-out, an order's 39 tabs and side panel, Contacts, Calendar, Accounting, Reports, Compliance and Admin, the orders list with its filters, wizard, quote, edit and delete, the forms inside an order, the top bar, lesson 1 done by hand and every step of the ten lessons), and through the final exam (`dev/convert/qualia-exam.mjs`, all 20 questions and the result), at both widths; no differences but the exam reset button's timer number (section 6). No fault was found in the plain page |
 | 15 | QuickBooks | ~17k | host | Step A: hosted. Walk of 44 steps; explored 2,672 / 2,757 controls (6,000 actions at each width); only the test's "86m / 87m" label differs | ✅ hosted |
+| 15a | QuickBooks | ~17k | user | Step B: React, `testdrives/QuickBooks.jsx` and `testdrives/quickbooks/` (one module per plain script, section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: 2,749 / 19,314 and 2,703 / 17,782 controls (6,004 / 6,005 actions), and walked with `dev/built/walk.mjs` (11 walks, 737 steps: every page of every app, the reports and the gear menu; every form and drawer saved empty and then filled and saved, the invoice with its discount, tax, math and print; the sales, expenses, accounting, reports and settings lists with their menus, filters, batch actions and dialogs; search, flyouts, bookmarks, help and the assistant), at both widths; no differences | ✅ |
 | 16 | AppFolio, DocuSign, Qualia | ~20k–29k each | host | Step A: hosted. Walks of 41, 25 and 21 steps; explored at desktop / phone width: AppFolio 1,958 / 1,805 controls (148 / 133 writes), DocuSign 2,618 / 2,173 (132 / 132), Qualia 2,458 / 2,679 (119 / 51); no differences but Qualia's tab highlight (see above) | ✅ hosted |
 | 17 | Role simulations: TC, Listing, PM, CFO, Lead, Admin & Social | 136–8,632 | host (the pages check the Introduction and the assignment themselves) | Step A: hosted, **Gerald's files unchanged**. Walks: TC 61 steps (admin) and as an associate, Listing 14, PM 13, CFO 13, Lead 13 and as a first-time visitor (sent to the Introduction, as before), Admin & Social 26. Explored at desktop / phone width: TC 2,636 / 2,532 controls as an admin and 2,646 / 2,617 as an associate (up to 7,943 actions and 532 writes), Listing 2,525 / 2,535, PM 98 / 90, CFO 131 / 127, Lead 104 / 103, Admin & Social 30 / 30; the same writes, including the case resume (`sim-resume.js`). Step B (React) follows the test drives: Gerald is no longer on the team and the owner of the site took over these files (December 10, 2026) | ✅ hosted |
 | 17a | Simulation: Admin & Social | 136 | intro (and assigned) | Step B: React, `roles/AdminSocial.jsx`, with what every role page shares in `roles/parts.jsx` (nav, Introduction note, footer) and the "Continue where you left off?" card in `roles/resume.jsx` (was `sim-resume.js`). Explored with `dev/built/deep.mjs` at desktop / phone width: 30 / 30 controls (511 / 510 actions); no differences | ✅ |
@@ -275,6 +280,8 @@ The goal is "exactly as before", so these stay as they are unless a fix is asked
 - **Course polls are always saved as question 0** (`course-kit.js` → `SCDB.pollAnswer(..., 0, ...)`).
 - **SOP Foundations' final quiz** does not save failed attempts.
 - **AppFolio progress stays in the browser.** It never reaches the database, and neither do its product edits.
+- **QuickBooks' vendor e-mail link** (vendor page, `href="#"`) also changes the address to `#`, so the Home page
+  is drawn behind the e-mail dialog. The React page does the same.
 - **QuickBooks, Sierra, TurboTenant and Property Manager** do not check the session themselves. The server's gate
   protects them.
 - **From a guide, a simulation link before the Introduction is finished** goes to `guides/ai.html?locked=simulations`,
@@ -331,6 +338,15 @@ the site. Rewriting them by hand would risk changing them, so they move in two s
   part was drawn). Changes the original made in place (an answer marked, the call log) are that part's own
   state, cleared when it is drawn again. Data strings that carry HTML entities or tags are put in as HTML, as
   before. The guided tour of the test drives (`assets/js/tour.js`) is `testdrives/Tour.jsx`.
+  QuickBooks keeps its store and ledger as they were (`quickbooks/core.js` is the plain logic as an ES module,
+  with its data in `quickbooks/data.js`); its widgets (`quickbooks/ui.jsx`), shell and router
+  (`quickbooks/shell.jsx`) and every view, form and report are React. `render()` draws the rail, the nav and the
+  page anew on every route and store change (not while a form is open, then once it closes), as the plain page
+  set their `innerHTML`; the views' own state (Home's widgets, the lists' filters, the tables' sort and page)
+  survives those draws and starts fresh each time the page is opened, as a reload did. What the plain page
+  appended to the document (dialogs, drawers and forms in `#qbLayer`, menus, combobox lists and date pickers
+  at the end of the page, flyouts in `#qbShell`, toasts in `#qbToasts`) is drawn at once in the same place.
+  Ids from `U.uid` (split buttons, new records) are taken at the same moments, so they match.
   The full-screen test drives (FollowUpBoss, and later DocuSign and Qualia) make `<body>` a column the app
   fills; `src/root.css` lets `#root` step aside there (`display: contents`) so the app fills it as before.
   The role simulations share one engine, `roles/engine.jsx`: what `workflow.js` did (the Case Simulator's

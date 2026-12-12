@@ -40,7 +40,7 @@
 /testdrive-propertymanager.html       user
 /testdrive-sierra.html                user
 /testdrive-turbotenant.html           user
-/QuickBooks/testdrive-quickbooks.html host
+/QuickBooks/testdrive-quickbooks.html user
 /AppFolio/testdrive-appfolio.html     user
 /Docusign/testdrive-docusign.html     host
 /Quialia/testdrive-qualia.html        user

@@ -24,7 +24,8 @@ const GUIDES = ['blog-post-with-claude', 'caption-signoff-generator', 'chatgpt-a
 const B = '/dev/flows/basic.js', C = '/dev/flows/course.js', P = '/dev/flows/pages.js';
 const S = '/dev/flows/settings.js', A = '/dev/flows/associates.js', H = '/dev/flows/crawl.js';
 const REWRITTEN = ['/testdrive-followupboss.html', '/testdrive-propertymanager.html', '/testdrive-sierra.html',
-  '/testdrive-turbotenant.html', '/AppFolio/testdrive-appfolio.html', '/Quialia/testdrive-qualia.html', '/roles/property-manager.html',
+  '/testdrive-turbotenant.html', '/AppFolio/testdrive-appfolio.html', '/Quialia/testdrive-qualia.html', '/QuickBooks/testdrive-quickbooks.html',
+  '/roles/property-manager.html',
   '/roles/cfo-bookkeeper.html', '/roles/lead-manager.html', '/roles/admin-social.html'];
 const HOSTED = ['/testdrive-followupboss.html', '/testdrive-propertymanager.html', '/testdrive-sierra.html',
   '/testdrive-turbotenant.html', '/QuickBooks/testdrive-quickbooks.html', '/AppFolio/testdrive-appfolio.html',
