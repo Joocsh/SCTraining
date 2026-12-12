@@ -42,7 +42,7 @@
 /testdrive-turbotenant.html           user
 /QuickBooks/testdrive-quickbooks.html user
 /AppFolio/testdrive-appfolio.html     user
-/Docusign/testdrive-docusign.html     host
+/Docusign/testdrive-docusign.html     user
 /Quialia/testdrive-qualia.html        user
 /roles/transaction-coordinator.html   host
 /roles/listing-coordinator.html       intro

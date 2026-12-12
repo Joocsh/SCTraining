@@ -1174,7 +1174,8 @@ const DS_LESSONS = [
     summary: 'Use templates to send envelopes efficiently, then practice Correct and Void on live envelopes.',
     steps: [
       { type: 'do', checklistId: 'ds_c4_1', view: 'templates', walk: {
-          target: '#sb-templates',
+          /* the Templates tab at the top: the sidebar drawn for the envelope views has no Templates link */
+          target: '.ds-topnav-item[data-view="templates"]',
           text: 'Open Templates to browse the pre-built agreement templates.',
           setup: () => dsGotoAllEnvelopes()
         } },
@@ -1184,6 +1185,13 @@ const DS_LESSONS = [
           setup: () => dsGoto('templates')
         } },
       { type: 'do', checklistId: 'ds_c5_3', view: 'envelope-detail', viewArg: 'ENV-2026-8812', walk: {
+          /* Lesson 1 already corrected this envelope, and Save & Resend refuses a form with
+             nothing changed, so the step counts as done once it is corrected (the tip then
+             says to click Next, which used to stay disabled) */
+          doneWhen: () => {
+            const env = typeof dsGetEnvelope === 'function' ? dsGetEnvelope('ENV-2026-8812') : null;
+            return !!(env && (env.correctedAt || (env.recipients && env.recipients[0] && env.recipients[0].correctedSent)));
+          },
           pauseTarget: '#dsCorrectedBanner, #dsDetailRecipientsPanel, .ds-recipients-list',
           target: () => {
             const modal = document.getElementById('dsDispatchModalWrap');

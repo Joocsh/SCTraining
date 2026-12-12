@@ -5511,7 +5511,8 @@ function dsSendEnvelopeFinal() {
   if (unassigned.length > 0) {
     dsConfirm({
       title: 'Heads-Up: Signer Missing Fields',
-      body: `<b>${esc(unassigned.map(r => r.name || r.role).join(', '))}</b> is set to "Needs to Sign" but has 0 signature/initial fields on this envelope. Would you like to auto-place standard fields before sending?`,
+      /* dsConfirm escapes the body, so it is plain text (markup here showed as literal tags) */
+      body: unassigned.map(r => r.name || r.role).join(', ') + ' is set to "Needs to Sign" but has 0 signature/initial fields on this envelope. Would you like to auto-place standard fields before sending?',
       confirmLabel: '✨ Auto-Place Fields & Send',
       cancelLabel: 'Review in Step 3',
       onConfirm: () => {
@@ -8405,6 +8406,7 @@ function dsFindLessonStep(type, key, id) {
 }
 function dsLessonStepDone(step) {
   const lid = step._lessonId;
+  if (step.type === 'do' && step.walk && step.walk.doneWhen && step.walk.doneWhen()) return true;
   if (step.type === 'do') {
     const key = lid ? step.checklistId + '#' + lid : step.checklistId;
     return !!(dsStore.checklist[key] || dsStore.checklist[step.checklistId]);
@@ -10241,13 +10243,21 @@ function dsViewTemplateDoc(tmplId, docIndex) {
       name: `${tmpl.name}${tmpl.documentsCount > 1 ? ' — Part ' + (i + 1) : ''}.pdf`,
       pages: 2
     })),
-    recipients: (tmpl.recipients || []).map((r, i) => ({
+    /* a template saved from the builder keeps its recipients as objects, not role
+       names (r.includes threw, so its documents never opened) */
+    recipients: (tmpl.recipients || []).map((r, i) => typeof r === 'object' && r ? {
+      id: 'tr' + i,
+      name: r.name || r.role || 'Recipient',
+      role: r.role || r.name || 'Recipient',
+      action: dsRecipientSigns(r) ? 'Needs to Sign' : 'Receives a Copy',
+      status: 'pending'
+    } : {
       id: 'tr' + i,
       name: r,
       role: r,
       action: r.includes('CC') ? 'Receives a Copy' : 'Needs to Sign',
       status: 'pending'
-    }))
+    })
   };
   const docName = pseudoEnv.documents[docIndex].name;
   const html = dsRenderEnvelopeDocument(pseudoEnv, docIndex, 1);

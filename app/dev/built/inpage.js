@@ -57,6 +57,23 @@
   window.fetch = (...a) => tracked(R.fetch(...a));
   const xs = XMLHttpRequest.prototype.send;
   XMLHttpRequest.prototype.send = function (...a) { T.pending++; R.addEL.call(this, 'loadend', () => { T.pending--; }); return xs.apply(this, a); };
+  /* a frame being loaded (src / srcdoc set, or put in the page with one): settle waits for its load
+     event as it waits for pictures, since what the page does on load (a scroll, say) is part of the step */
+  const loading = new Set();
+  const blank = (v) => !v || v === 'about:blank';
+  const arm = (f, name, v) => { if (name === 'srcdoc' || (name === 'src' && !blank(v))) loading.add(f); };
+  for (const name of ['src', 'srcdoc']) {
+    const d = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, name);
+    if (d && d.set) Object.defineProperty(HTMLIFrameElement.prototype, name, { ...d, set(v) { arm(this, name, String(v)); d.set.call(this, v); } });
+  }
+  const sa = Element.prototype.setAttribute;
+  Element.prototype.setAttribute = function (n, v) { if (this instanceof HTMLIFrameElement) arm(this, String(n).toLowerCase(), String(v)); return sa.call(this, n, v); };
+  new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) for (const f of n.tagName === 'IFRAME' ? [n] : n.querySelectorAll('iframe')) {
+    let doc = null; try { doc = f.contentDocument; } catch (e) { /* another site */ }
+    if (f.hasAttribute('srcdoc') ? !doc || doc.URL !== 'about:srcdoc' : !blank(f.getAttribute('src')) && (!doc || doc.URL === 'about:blank' || doc.readyState !== 'complete')) loading.add(f);
+  } }).observe(document, { childList: true, subtree: true });
+  R.addEL.call(document, 'load', (e) => { loading.delete(e.target); }, true);
+  const frames = () => [...loading].some((f) => f.isConnected);
   for (const k of ['scrollTo', 'scrollBy', 'scroll']) { const f = window[k].bind(window); window[k] = (a, b) => (a && typeof a === 'object' ? f({ ...a, behavior: 'instant' }) : f(a, b)); }
   const into = Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView = function (a) { return into.call(this, a && typeof a === 'object' ? { ...a, behavior: 'instant' } : a); };
@@ -108,8 +125,9 @@
   }
   function nameOf(el, kind) {
     /* (the onclick code is left out: a React page has none, its handlers are props) */
-    /* (in name order: React sets some attributes, like an input's type, after the others) */
-    const attrs = [...el.attributes].sort((x, y) => (x.name < y.name ? -1 : x.name > y.name ? 1 : 0)).filter((a) => /^(data-[\w-]+|name|href|aria-label|title|for|value|placeholder|type)$/.test(a.name) && !(a.name === 'value' && kind === 'fill') && a.name !== 'data-timer').map((a) => a.name + '=' + a.value.replace(location.origin, '').slice(0, 90)).join(' ');
+    /* (in name order: React sets some attributes, like an input's type, after the others;
+       data-timer holds a timer's handle, a count of every timer the page and React itself set) */
+    const attrs = [...el.attributes].sort((x, y) => (x.name < y.name ? -1 : x.name > y.name ? 1 : 0)).filter((a) => /^(data-[\w-]+|name|href|aria-label|title|for|value|placeholder|type)$/.test(a.name) && !(a.name === 'value' && kind === 'fill')).map((a) => a.name + '=' + (a.name === 'data-timer' ? 'N' : a.value.replace(location.origin, '').slice(0, 90))).join(' ');
     /* the text as shown: the line breaks of a template between blocks do not count (a React page has none) */
     const text = kind === 'fill' ? '' : (el.innerText !== undefined ? el.innerText : el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
     return { sig: kind + ' ' + where(el) + '>' + part(el) + ' [' + attrs + '] ' + text,
@@ -220,6 +238,7 @@
     await pause(0);
     for (let k = 0; k < 4; k++) {
       for (let i = 0; i < 600 && T.pending > 0; i++) await pause(5);
+      if (frames()) { for (let i = 0; i < 100 && frames(); i++) await pause(20); await pause(40); }
       await advance(ms / 4);
       await pause(0);
     }

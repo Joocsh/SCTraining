@@ -25,6 +25,7 @@ const B = '/dev/flows/basic.js', C = '/dev/flows/course.js', P = '/dev/flows/pag
 const S = '/dev/flows/settings.js', A = '/dev/flows/associates.js', H = '/dev/flows/crawl.js';
 const REWRITTEN = ['/testdrive-followupboss.html', '/testdrive-propertymanager.html', '/testdrive-sierra.html',
   '/testdrive-turbotenant.html', '/AppFolio/testdrive-appfolio.html', '/Quialia/testdrive-qualia.html', '/QuickBooks/testdrive-quickbooks.html',
+  '/Docusign/testdrive-docusign.html',
   '/roles/listing-coordinator.html', '/roles/property-manager.html',
   '/roles/cfo-bookkeeper.html', '/roles/lead-manager.html', '/roles/admin-social.html'];
 const HOSTED = ['/testdrive-followupboss.html', '/testdrive-propertymanager.html', '/testdrive-sierra.html',

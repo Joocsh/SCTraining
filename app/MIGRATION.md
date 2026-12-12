@@ -182,6 +182,7 @@ Status: ✅ in React and verified · ⏳ next · — not started.
 | 14d | Test drive: FollowUpBoss | 2,341 | user | Step B: React, `testdrives/FollowUpBoss.jsx` with its data in `followupboss-data.js` (section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: 848 / 794 controls (3,013 / 2,953 actions, 133 writes), and walked with `dev/built/walk.mjs` through every section and every form, sent wrong first and then right (184 steps: lists, filters, columns, a lead's record, claiming a pond lead, the inbox, tasks, calendar, reporting, every Admin panel and builder, notifications, settings and the tour), at both widths; no differences. Two faults were fixed (section 6) |
 | 14e | Test drive: AppFolio | 19,156 | user | Step B: React, `testdrives/appfolio/` (section 8): the simulator in `app.jsx` (was `appfolio-app.js`, `appfolio-shell.js` and `appfolio-selftest.js`), its walkthrough engine in `engine.jsx`, the lesson and product data in `data.js` and `catalog.js`. Explored with `dev/built/deep.mjs` at desktop / phone width: 1,372 / 1,345 controls (5,063 / 4,791 actions, 133 / 132 writes), and walked with `dev/built/walk.mjs` through every section and tab and every form, sent wrong first and then right (384 steps: the tour, dashboard, calendar, a lesson walkthrough with its question, properties, units, a work order and its vendor invoice, residents, payments and late fees, owners and draws, guest cards, applications and screening, leases, renewals and move-out, vacancies, maintenance quick creates and bulk actions, accounting, reporting, communication, global search, the sandbox / training switch and the graded exercises: a review, scenarios, a triage, a deposit reconciliation and a written reply), at both widths; no differences. Two faults were fixed (section 6). Still records the last page, as before |
 | 14f | Test drive: Qualia | ~20,000 | user | Step B: React, `testdrives/qualia/` (section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: 3,052 / 2,728 controls (6,002 actions each, 262 / 189 writes); at phone width no differences; at desktop the lesson's "Restart this lesson" button could not be matched by name (its timer number, section 6) and the two runs parted ways until the next start, so the desktop run was done again with `dev/convert/qualia-mkdeep.mjs`, which leaves that number out of the names: 2,985 controls, 6,002 actions, one difference, the colour of a row's pulse animation read a moment apart (0.082 against 0.08), which the test's clock does not drive. Walked with `dev/built/walk.mjs` through every screen and every form, sent wrong first and then right (614 steps: the tour and its opt-out, an order's 39 tabs and side panel, Contacts, Calendar, Accounting, Reports, Compliance and Admin, the orders list with its filters, wizard, quote, edit and delete, the forms inside an order, the top bar, lesson 1 done by hand and every step of the ten lessons), and through the final exam (`dev/convert/qualia-exam.mjs`, all 20 questions and the result), at both widths; no differences but the exam reset button's timer number (section 6). No fault was found in the plain page |
+| 14g | Test drive: DocuSign | ~15,100 | user | Step B: React, `testdrives/DocuSign.jsx` with the app in `testdrives/docusign/` (`app.jsx`, `sim.jsx`, `tour.jsx`, `ui.jsx` and the data files; section 8). Walked with `dev/built/walk.mjs` in 12 walks (810 steps: the tour, the lists, an envelope's record, the signer's view with each signature tab and Decline, a new envelope and a template sent wrong first and then right, a saved template's document, reports, every Admin page, PowerForms, Home's buttons, shared access, void, delete, the certificate and its download, the account menu, all nine lessons with every question answered wrong first, and the final exam), at both widths; no differences. Explored with `dev/built/deep.mjs` at desktop / phone width: 1,720 of 3,528 controls tried (4,565 actions) at desktop and 1,407 of 2,416 (3,973 actions) at phone width, the rest being more of the same kind; no differences. Four faults were fixed (section 6) |
 | 15 | QuickBooks | ~17k | host | Step A: hosted. Walk of 44 steps; explored 2,672 / 2,757 controls (6,000 actions at each width); only the test's "86m / 87m" label differs | ✅ hosted |
 | 15a | QuickBooks | ~17k | user | Step B: React, `testdrives/QuickBooks.jsx` and `testdrives/quickbooks/` (one module per plain script, section 8). Explored with `dev/built/deep.mjs` at desktop / phone width: 2,749 / 19,314 and 2,703 / 17,782 controls (6,004 / 6,005 actions), and walked with `dev/built/walk.mjs` (11 walks, 737 steps: every page of every app, the reports and the gear menu; every form and drawer saved empty and then filled and saved, the invoice with its discount, tax, math and print; the sales, expenses, accounting, reports and settings lists with their menus, filters, batch actions and dialogs; search, flyouts, bookmarks, help and the assistant), at both widths; no differences | ✅ |
 | 16 | AppFolio, DocuSign, Qualia | ~20k–29k each | host | Step A: hosted. Walks of 41, 25 and 21 steps; explored at desktop / phone width: AppFolio 1,958 / 1,805 controls (148 / 133 writes), DocuSign 2,618 / 2,173 (132 / 132), Qualia 2,458 / 2,679 (119 / 51); no differences but Qualia's tab highlight (see above) | ✅ hosted |
@@ -251,8 +252,36 @@ Status: ✅ in React and verified · ⏳ next · — not started.
   where the cursor is, the tour's opt-out box, a Next Step button disabled for a step that must be done in
   place, the `qz-ask-mark` outline on the field a question points at, the `qz-asking` / `qzs-demo` classes on
   `<body>` and the link made for a CSV download. No fault was found in the plain Qualia page.
-  `dev/built/inpage.js` now leaves `data-timer` out of a control's name (a browser counter, not the page's
-  content), so `deep.mjs` compares these buttons on every page; `qualia-mkdeep.mjs` is no longer needed.
+  `dev/built/inpage.js` now leaves the number in `data-timer` out of a control's name (see DocuSign below),
+  so `deep.mjs` compares these buttons on every page; `qualia-mkdeep.mjs` is no longer needed.
+- **DocuSign: four faults fixed** in both the React page and the plain files (`Docusign/docusign-app.js`,
+  `Docusign/docusign-data.js`). The "Heads up" question before sending, when a signer has no signature field,
+  showed `<b>` and `</b>` around the signer's name as text (the message is shown as text, and the name was
+  also escaped twice); it is now plain text. Lesson 6 began by pointing at a Templates link in the sidebar
+  that the sidebar no longer has, so the guide floated with nothing lit; it now points at the Templates tab
+  at the top, which does the same thing. And Lesson 6 could not be finished: its "correct ENV-2026-8812"
+  step said the envelope was already corrected (Lesson 1 does it, and the lessons open in order) and to
+  click Next, but Next stayed disabled, and Save & Resend refuses a form with nothing changed; the step now
+  counts as done once that envelope is corrected. A template saved from the template builder could not
+  show its document: the viewer expected each recipient to be a role name, but the builder saves objects,
+  so clicking the document stopped with an error (found by the explorer); both kinds are read now. Found
+  while moving it, React only (for the record):
+  the converter had to keep three things the plain page got for free, an empty list that shows the "none"
+  row (an empty string is false, an empty array is not), parts of a page joined with `+` (now fragments), and
+  the scroll of the work area when a part is drawn again (React removes the old content one node at a time;
+  the control that had focus now gives it up first, as it did when `innerHTML` replaced it, so the browser
+  does not jump to the top). Two more, found by the explorer: a dialog opened a second time without the
+  first being closed is a second box, as it was (and Close takes the first one away, as before), and the
+  certificate keeps the plain template's spacing and style text, because Download Certificate saves its
+  markup as the file. In the box where the signer adopts a signature, the chosen style card and tab
+  are the ones at the time it was drawn and then each click, not the saved choice, because the plain page
+  changed those classes only on click (opening the signer view resets the choice, and an open box kept
+  showing the old one). The checker now leaves out the number in a control's `data-timer` (the lessons'
+  "Restart this lesson" button keeps its timer's handle there, and the handle counts every timer the
+  page has set, React's own included, so it is never the same number in the two versions), and it now
+  waits for a frame that is loading as it waits for pictures: the field canvas is a frame that scrolls the
+  work area when it loads, and whether that load came before or after the check looked was down to how
+  busy the machine was, in either version.
 - **A test drive in React reads the account when it opens.** The app's session reads who is signed in, their
   courses and simulations (three reads); the plain test drive read nothing. Nothing changes on screen.
 - **Text typed into a test drive shows as typed.** The plain test drives put a note, a tag or a message the
@@ -366,6 +395,11 @@ the site. Rewriting them by hand would risk changing them, so they move in two s
   appended to the document (dialogs, drawers and forms in `#qbLayer`, menus, combobox lists and date pickers
   at the end of the page, flyouts in `#qbShell`, toasts in `#qbToasts`) is drawn at once in the same place.
   Ids from `U.uid` (split buttons, new records) are taken at the same moments, so they match.
+  DocuSign (12,000 lines of templates) was converted with `dev/convert/templates.mjs` into
+  `testdrives/docusign/`: each template string became JSX, and `docusign/ui.jsx` keeps the plain page's
+  timing (a region is drawn again only when its render function ran; boxes the page added to `<body>` are
+  layers; in-place changes are the region's state). Its JSX runtime (`docusign/jsx/`) joins neighbouring text
+  into one text node, as `innerHTML` made it, so text widths do not move by a fraction of a pixel.
   The full-screen test drives (FollowUpBoss, and later DocuSign and Qualia) make `<body>` a column the app
   fills; `src/root.css` lets `#root` step aside there (`display: contents`) so the app fills it as before.
   The role simulations share one engine, `roles/engine.jsx`: what `workflow.js` did (the Case Simulator's
