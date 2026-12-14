@@ -14,6 +14,9 @@ __MACOSX/
 .claude/scheduled_tasks.lock
 .claude/settings.local.json
 
+# Training videos: on the server only (deploy/media.sh)
+/media/
+
 # Local temp files
 *.tmp
 *.log

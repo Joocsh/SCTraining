@@ -41,7 +41,7 @@ insert into public.course_completions (user_id, course_id, completed_at)
   select 'a0000000-0000-4000-8000-000000000003', id, '2026-10-23T16:00:00Z' from public.courses where slug = 'intro';
 
 insert into public.course_assignments (associate_id, course_id, assigned_by, assigned_at)
-  select 'a0000000-0000-4000-8000-000000000003', id, 'a0000000-0000-4000-8000-000000000002', '2026-10-24T15:00:00Z' from public.courses where slug in ('sop', 'asana', 'marketing');
+  select 'a0000000-0000-4000-8000-000000000003', id, 'a0000000-0000-4000-8000-000000000002', '2026-10-24T15:00:00Z' from public.courses where slug in ('sop', 'asana', 'marketing', 'va-training');
 insert into public.simulation_assignments (associate_id, role_id, assigned_by, assigned_at)
   select 'a0000000-0000-4000-8000-000000000003', id, 'a0000000-0000-4000-8000-000000000002', '2026-11-02T15:00:00Z' from public.sim_roles where slug in ('tc', 'lc');
 

@@ -87,9 +87,13 @@ server {
   }
 
   # ── the React app: its code (hashed names, kept a month) ──
-  location ^~ /app-assets/u/ { auth_request /_gate/user;  root /site/app/dist; expires 30d; }
-  location ^~ /app-assets/s/ { auth_request /_gate/staff; root /site/app/dist; expires 30d; }
+  #    (private: only the browser keeps it, never a shared cache such as Cloudflare's)
+  location ^~ /app-assets/u/ { auth_request /_gate/user;  root /site/app/dist; expires off; add_header Cache-Control "private, max-age=2592000"; add_header X-Content-Type-Options "nosniff" always; }
+  location ^~ /app-assets/s/ { auth_request /_gate/staff; root /site/app/dist; expires off; add_header Cache-Control "private, max-age=2592000"; add_header X-Content-Type-Options "nosniff" always; }
   location ^~ /app-assets/   { root /site/app/dist; expires 30d; }
+
+  # ── training videos (deploy/media.sh), signed in ──
+  location ^~ /media/ { auth_request /_gate/user; expires off; add_header Cache-Control "private, max-age=604800"; add_header X-Content-Type-Options "nosniff" always; }
 
   # ── pages already in React (generated from app/pages.txt) ──
 __REACT_PAGES__

@@ -27,3 +27,13 @@ bash /opt/skillcloud/site/deploy/import-cloud.sh
 ```
 
 How the site finds the API: nginx injects `window.SC_BACKEND = { key }` into every page and `assets/js/sc-db.js` then talks to `location.origin`. Without it (Vercel, local), the site keeps using the cloud project.
+
+## Training videos
+
+The videos of Real Estate Virtual Assistant are too big for the repository. They live in `site/media/` on the
+server (git ignores it) and nginx serves them from `/media/` to signed-in people only.
+
+- `deploy/media.txt` lists each file, its size and its Google Drive id (shared by link).
+- `bash /opt/skillcloud/site/deploy/media.sh` downloads the missing ones and makes their posters. `update.sh` does not run it.
+- To add a video: put it in `media.txt`, give its lesson a `sec` in `virtual-assistant.data.js`, deploy, run `media.sh`.
+- Backups of the database do not include this folder; the originals are in Drive.

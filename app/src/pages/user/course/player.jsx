@@ -259,7 +259,7 @@ export default function CoursePage({ gen, css, opts, slots = {}, extra = null, p
     };
     const onKey = (e) => {
       if (e.key === 'Escape') a().closeCert();
-      if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (/INPUT|TEXTAREA|SELECT|VIDEO/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowRight') a().next();
       if (e.key === 'ArrowLeft') { if (a().C.quiz) a().setPhase('read'); else a().go(a().cur - 1); }
     };

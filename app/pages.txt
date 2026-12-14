@@ -20,6 +20,7 @@
 /va/asana.html user
 /va/ai-real-estate-ops.html user
 /va/operations-manager.html user
+/va/virtual-assistant.html user
 /marketing-training.html user
 /ai-lab.html  user
 /study-guide.html user

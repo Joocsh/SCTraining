@@ -1,0 +1,23 @@
+# Videos the site plays from /media/ (kept on the server, not in the repository).
+# file                                        bytes      Google Drive id
+va-training/agent-check-ins.mp4               50304510   1J--78bDLOhrwOpN2jTEdoPq773hi6jBa
+va-training/docusign-esignature.mp4           27366821   1cYycq_ndgz1n8oSgVbYH5QlTKzBFszIN
+va-training/dropbox-basics.mp4                8911011    1aTnyQS0-Ygkmpgnz6d9pjD-hsJJTn-KA
+va-training/good-customer-service.mp4         7593852    15AltD7KMOWYMiMGzVEmc-zc6KHN27eNK
+va-training/fill-out-contract.mp4             455674951  1O6oExdLCRNs9eKcLEOEEKmwjsjY6GKSP
+va-training/how-transaction-works.mp4         40077656   1B7cgJNM87JrnXQKHG4eY0Xgihz9CgZZ-
+va-training/first-loop-transaction.mp4        5627035    1n4SP4DBTtRqdvWqdl-v8OUUsLK2CemSq
+va-training/gmail-labels.mp4                  41435218   197ba5iqgru_JkGyfCUNSAtwsbDGmPsIc
+va-training/schedule-showing.mp4              34699832   1AoqQ1eDSvIyUoQL_P-gd48q2AAgETljY
+va-training/supra-ekey.mp4                    312265745  1LcOL-viCTzk5BJsA37Jkx41jhbd6-XUZ
+va-training/outlook-tips.mp4                  14545094   1p_duihjz617-PuCBv2pa3UT7nd7QLUxg
+va-training/mls-in-real-estate.mp4            13347870   1Cz18oiIz6DtBtp0zMRxdAjzlY8H828GV
+va-training/notion-task-management.mp4        15716958   100x8cnWDhSg--v4k3i70zeQ41MFKJpUJ
+va-training/notion-crm.mp4                    36390319   13P081rY8dsXE3zsJCBRfOdGw3GB2uP3Q
+va-training/notion-basics.mp4                 21729553   1AoexveMO7AP7KhhUWHzLHMU5px45zj7C
+va-training/lead-generation.mp4               142607590  1CdFFrepvQLs0Dx25fxXHLIHiLthv5drP
+va-training/transaction-flowchart.mp4         69364507   1e8mGaKrCwfvBnLusQTrIwxaQaQh0PZ0s
+va-training/phone-etiquette.mp4               44045522   1yVCdn8WqYwShBhofRLrEdT4P2ZoQ2L-P
+va-training/what-is-dotloop.mp4               16240543   1FhzCzOZXmijyiUt3eT1nvh-D_mwf3J6J
+va-training/what-is-notion.mp4                18638751   1Xh9iTuxjWFxG0Dfu80CA1T8Y9tKMnvJ1
+va-training/prelisting-package.mp4            139504863  1tDfT1Zgm0-4RJDqb3aR4ad92njvGFPIR

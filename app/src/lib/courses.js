@@ -22,6 +22,9 @@ export const COURSES = [
   { id: 'ops', title: 'Operations Manager', href: 'va/operations-manager.html', kind: 'VA training',
     desc: 'The Operations Manager Handbook, six practice paths, ten case studies, a toolkit and a reading list: from understanding the role to leading the operation.',
     image: 'assets/img/va/ops/m1-think.jpg', lessons: 79, modules: 14, store: 'sc_va_ops__', track: 'va' },
+  { id: 'va-training', title: 'Real Estate Virtual Assistant', href: 'va/virtual-assistant.html', kind: 'VA training',
+    desc: 'Customer service, the transaction process and the tools of a real estate VA, in short videos with assessments.',
+    image: 'assets/img/va/ai-ops/m2-foundations.jpg', lessons: 32, modules: 11, store: 'sc_va_training__', track: 'va' },
   { id: 'marketing', title: 'Marketing Training', href: 'marketing-training.html', kind: 'Marketing training', track: 'marketing',
     desc: 'The Sotheby’s brand, Design Vault, ListTrac and the marketing tools, lesson by lesson.',
     image: 'assets/img/marketing/marketing-training-cover.jpg', lessons: 59, modules: 9, store: 'sc_marketing__' }
