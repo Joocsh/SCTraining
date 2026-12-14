@@ -1,7 +1,8 @@
 /* The content of the Real Estate Virtual Assistant training (from Virtual_Assistant_Training_SkillCloud.html).
    The same lessons, questions and written answers are in supabase/migrations/0021_va_training.sql.
    A video lesson without "sec" has no file yet and shows "Video coming soon": add its file (deploy/media.txt)
-   and its length in seconds here. Lesson order must not change: saved progress refers to it. */
+   and its length in seconds here. "yt" plays a YouTube video instead of a file, and "by" credits its channel:
+   the three TransactionDesk videos were not among the training's files, so these are public ones on the same topics. Lesson order must not change: saved progress refers to it. */
 
 /* 80% to pass every assessment */
 export const PASS = 0.8;
@@ -34,9 +35,9 @@ export const LESSONS = [
   {"t": "video", "id": "docusign-esignature", "title": "DocuSign eSignature: How It Works", "sec": 79, "mod": "Module 8 · DocuSign", "goal": "Watch the DocuSign video."},
   {"t": "video", "id": "lead-generation", "title": "Real Estate Lead Generation", "sec": 520, "mod": "Module 9 · Lead Generation", "goal": "Watch the Lead Generation video."},
   {"t": "guide", "id": "transactiondesk-guide", "title": "TransactionDesk guide", "mod": "Module 10 · TransactionDesk Training", "goal": "Use the reference guide, then watch the three videos in order."},
-  {"t": "video", "id": "agent-cloud", "title": "Lone Wolf Agent Cloud", "mod": "Module 10 · TransactionDesk Training", "goal": "Use the reference guide, then watch the three videos in order."},
-  {"t": "video", "id": "transactiondesk-tutorial", "title": "Transaction Desk Tutorial", "mod": "Module 10 · TransactionDesk Training", "goal": "Use the reference guide, then watch the three videos in order."},
-  {"t": "video", "id": "transactiondesk-listing", "title": "How to Create a Listing Using TransactionDesk and Authentisign", "mod": "Module 10 · TransactionDesk Training", "goal": "Use the reference guide, then watch the three videos in order."},
+  {"t": "video", "id": "agent-cloud", "title": "Lone Wolf Agent Cloud", "sec": 266, "yt": "RE2G56NsCjw", "by": "Lone Wolf", "mod": "Module 10 · TransactionDesk Training", "goal": "Use the reference guide, then watch the three videos in order."},
+  {"t": "video", "id": "transactiondesk-tutorial", "title": "Transaction Desk Tutorial", "sec": 310, "yt": "F4Hmp4gN2ko", "by": "Trellis Real Estate", "mod": "Module 10 · TransactionDesk Training", "goal": "Use the reference guide, then watch the three videos in order."},
+  {"t": "video", "id": "transactiondesk-listing", "title": "How to Create a Listing Using TransactionDesk and Authentisign", "sec": 672, "yt": "3V5nsG1dfUM", "by": "Northwest School of Real Estate", "mod": "Module 10 · TransactionDesk Training", "goal": "Use the reference guide, then watch the three videos in order."},
   {"t": "quiz", "id": "final-assessment", "title": "Final assessment", "quiz": "final", "mod": "Module 11 · Final Assessment", "goal": "Complete the Virtual Assistant, Real Estate Assessment."},
   {"t": "finish", "id": "finish", "title": "Training complete", "mod": "Finish"},
 ];

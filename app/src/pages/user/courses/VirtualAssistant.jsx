@@ -2,7 +2,7 @@
    Real Estate Virtual Assistant: video lessons, the Area Flowchart, the
    TransactionDesk guide and four assessments, on the course player.
    The content is in virtual-assistant.data.js. The videos are served from
-   /media/va-training/ to signed-in people only (deploy/media.sh).
+   /media/va-training/ to signed-in people only (deploy/media.sh); three come from YouTube.
    ══════════════════════════════════════════════════════════ */
 import { useEffect, useRef, useState } from 'react';
 import CoursePage from '../course/player.jsx';
@@ -64,6 +64,14 @@ function Video({ n, l }) {
   const [bad, setBad] = useState(false);
   if (!l.sec) return <div className="vt-video soon"><b>Video coming soon</b><span>You can continue to the next lesson. Come back for this one when it is ready.</span></div>;
   if (!on) return <div className="vt-video"></div>;
+  if (l.yt) {
+    return (
+      <>
+        <div className="vt-video"><iframe src={'https://www.youtube-nocookie.com/embed/' + l.yt + '?rel=0'} title={l.title} allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"></iframe></div>
+        <p className="vt-credit">Video by {l.by} on YouTube. <a href={'https://www.youtube.com/watch?v=' + l.yt} target="_blank" rel="noopener">Open it on YouTube</a> if it does not play here.</p>
+      </>
+    );
+  }
   if (bad) return <div className="vt-video soon" role="alert"><b>The video did not load</b><button className="c-btn primary" onClick={() => setBad(false)}>Try again</button></div>;
   return (
     <div className="vt-video"><video controls playsInline preload="metadata" controlsList="nodownload" aria-label={l.title}

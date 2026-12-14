@@ -35,5 +35,5 @@ server (git ignores it) and nginx serves them from `/media/` to signed-in people
 
 - `deploy/media.txt` lists each file, its size and its Google Drive id (shared by link).
 - `bash /opt/skillcloud/site/deploy/media.sh` downloads the missing ones and makes their posters. `update.sh` does not run it.
-- To add a video: put it in `media.txt`, give its lesson a `sec` in `virtual-assistant.data.js`, deploy, run `media.sh`.
+- To add a video: put it in `media.txt`, give its lesson a `sec` in `virtual-assistant.data.js` (and remove its `yt`, if it had a YouTube video), deploy, run `media.sh`.
 - Backups of the database do not include this folder; the originals are in Drive.
