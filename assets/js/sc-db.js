@@ -215,7 +215,9 @@
           /* a refusal (no access, bad data) is dropped so it cannot block the queue */
           console.warn('[sc-db] not saved', item.t, res.error.message);
         }
-        write(OUT, read(OUT, []).filter(function (x) { return !(x.at === item.at && x.t === item.t && x.k === item.k); }));
+        /* take out this item only: several can share the same millisecond (lessons sent together) */
+        var sentItem = JSON.stringify(item);
+        write(OUT, read(OUT, []).filter(function (x) { return JSON.stringify(x) !== sentItem; }));
       });
     }).catch(function (e) { console.warn('[sc-db] offline, will retry', e && e.message); throw e; })
       .then(function () { flushing = false; return flush(); }, function () { flushing = false; setTimeout(flush, 15000); });
