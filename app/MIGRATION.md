@@ -499,5 +499,8 @@ the site. Rewriting them by hand would risk changing them, so they move in two s
   walk's `preset` before the page opens. `dev/convert/qualia-mkdeep.mjs` likewise writes a copy of `deep.mjs`
   that leaves `data-timer` out of the controls' names (section 6), with its results in `results/notimer/`.
 
-**No deploy without review.** The `react` branch is not deployed. Publishing it is a decision to take together,
-after a review of the pages on the server.
+**Deployed to our own server on December 14, 2026.** The server follows the `react` branch. Checked there without
+a session: the 47 addresses in `pages.txt`, the private app code, the repository internals, the API and realtime.
+Still to check there: a signed-in admin, coach and associate. Before the change, the database, the web
+configuration and the commit were saved in `/opt/skillcloud/backup/pre-react-*`. To go back, check out `main` in
+`/opt/skillcloud/site` and run `deploy/web-conf.sh`. Vercel is unchanged.
