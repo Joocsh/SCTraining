@@ -22,6 +22,7 @@
 /va/operations-manager.html user
 /va/virtual-assistant.html user
 /marketing-training.html user
+/visual-social-media.html user
 /ai-lab.html  user
 /study-guide.html user
 /mls.html     intro

@@ -22,9 +22,9 @@ export const TOKEN = 'sb-eagpqzqgzzfmmdbyeoau-auth-token';
 const STORES = {
   intro: 'sc_course_intro_v2__', sop: 'sc_va_sop_foundations_v2__', 'ai-ops': 'sc_va_ai_re_ops__',
   asana: 'sc_va_asana__', ops: 'sc_va_ops__', marketing: 'sc_marketing__',
-  'va-training': 'sc_va_training__'
+  'va-training': 'sc_va_training__', 'visual-social': 'sc_visual_social__'
 };
-const DRAFT_STORES = { 'ai-ops': 'sc_va_ai_re_ops__', ops: 'sc_va_ops__', 'va-training': 'sc_va_training__' };
+const DRAFT_STORES = { 'ai-ops': 'sc_va_ai_re_ops__', ops: 'sc_va_ops__', 'va-training': 'sc_va_training__', 'visual-social': 'sc_visual_social__' };
 
 export function read(k, fb) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fb : v; } catch (e) { return fb; } }
 export function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } }
@@ -36,7 +36,7 @@ export const sb = createClient(API, KEY, { auth: { storageKey: TOKEN, persistSes
 export function uid() { const s = read(TOKEN, null); return s && s.user ? s.user.id : null; }
 
 /* ─────────── catalog: ids behind the slugs the pages use ─────────── */
-const CAT_KEY = 'scc_catalog_v4';
+const CAT_KEY = 'scc_catalog_v5';
 export function loadCatalog(force) {
   const c = read(CAT_KEY, null);
   if (c && !force && Date.now() - c.at < 6 * 3600 * 1000) return Promise.resolve(c);

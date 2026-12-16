@@ -21,3 +21,4 @@ va-training/phone-etiquette.mp4               44045522   1yVCdn8WqYwShBhofRLrEdT
 va-training/what-is-dotloop.mp4               16240543   1FhzCzOZXmijyiUt3eT1nvh-D_mwf3J6J
 va-training/what-is-notion.mp4                18638751   1Xh9iTuxjWFxG0Dfu80CA1T8Y9tKMnvJ1
 va-training/prelisting-package.mp4            139504863  1tDfT1Zgm0-4RJDqb3aR4ad92njvGFPIR
+visual-social/social-media-conversation.mp4   30399009   16UDOLr0YJP_T7m19ecNkuEbeMtvLYr4u

@@ -1,0 +1,89 @@
+/* Visual & Social Media Fundamentals: the parts the shared course styles do not have.
+   The sm- classes are the original training's blocks (cards, tables, notes, steps). */
+.lesson.sm-read,.lesson.sm-practical{max-width:900px}
+.sm-goal{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:0 0 26px;padding:16px 20px;border-radius:16px;background:var(--navy);color:#e6eef7}
+.sm-goal b{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+.sm-body > p,.sm-help{margin:0 0 14px;color:#33465c}
+.sm-body h3{font-size:18px;margin:28px 0 10px}
+.sm-body > ul,.sm-body > ol:not(.sm-steps){margin:0 0 16px;padding-left:22px;display:grid;gap:6px;color:#33465c}
+.sm-body li::marker{color:var(--cyan-d)}
+.sm-rule{display:block}
+
+.sm-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}
+.sm-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+.sm-card h3{font-size:16px;margin:0 0 8px}
+.sm-card p{margin:0;color:var(--muted);font-size:15px}
+.sm-card ul{margin:0;padding-left:20px;display:grid;gap:4px;color:var(--muted);font-size:15px}
+
+.sm-tbl{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:16px;background:#fff}
+.sm-tbl table{border-collapse:collapse;width:100%;font-size:15px}
+.sm-tbl th,.sm-tbl td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.sm-tbl th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--navy);white-space:nowrap}
+.sm-tbl td{color:#33465c}
+.sm-tbl td b{color:var(--navy)}
+.sm-tbl tr:last-child td{border-bottom:0}
+
+.sm-note{position:relative;margin:20px 0;padding:15px 18px 15px 22px;border-radius:16px;border:1px solid #bfe9ee;background:var(--soft);color:#33465c}
+.sm-note::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--cyan)}
+.sm-note > b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan-d);margin-bottom:4px}
+.sm-note.warn{border-color:#f1d3a6;background:#fdf6ea}
+.sm-note.warn::before{background:#c27a12}
+.sm-note.warn > b{color:#a5650c}
+.sm-note ul{margin:6px 0 0;padding-left:20px}
+
+.sm-steps{list-style:none;padding:0;margin:14px 0 18px;counter-reset:s;display:grid;gap:10px}
+.sm-steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:14px;align-items:start;padding:13px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;color:#33465c}
+.sm-steps li::before{content:counter(s);width:30px;height:30px;border-radius:10px;background:var(--navy);color:var(--cyan);display:grid;place-items:center;font-size:13px;font-weight:700}
+
+.sm-life{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0;counter-reset:l}
+.sm-life div{padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;min-width:0}
+.sm-life div::before{content:counter(l,decimal-leading-zero);counter-increment:l;display:block;font-size:12px;font-weight:700;color:var(--cyan-d);margin-bottom:4px}
+.sm-life b{display:block;color:var(--navy)}
+.sm-life span{display:block;font-size:14px;color:var(--muted);line-height:1.4;margin-top:4px}
+
+.sm-fig{margin:22px 0;text-align:center}
+.sm-fig img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+.sm-fig.narrow img{max-width:420px;width:100%}
+.sm-fig.info img{max-width:560px;width:100%}
+.sm-fig figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+
+.sm-vid{margin:26px 0}
+.sm-vid h3{margin:0 0 10px}
+div.vt-video{aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--navy)}
+div.vt-video video{display:block;width:100%;height:100%;object-fit:contain}
+div.vt-video.soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:#cfe0f0}
+div.vt-video.soon b{color:#fff;font-size:20px}
+
+.sm-filter{width:100%;max-width:440px;font:inherit;color:var(--navy);padding:10px 16px;border:1.5px solid var(--line);border-radius:999px;background:#fff}
+.sm-filter:focus{outline:none;border-color:var(--cyan)}
+.sm-gloss{margin:14px 0 0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sm-gloss div{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.sm-gloss div:last-child{border-bottom:0}
+.sm-gloss dt,.sm-gloss dd{margin:0;padding:11px 16px}
+.sm-gloss dt{font-weight:700;color:var(--navy)}
+.sm-gloss dd{color:var(--muted)}
+
+.vt-mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vt-mod{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer;transition:border-color .15s}
+.vt-mod:hover{border-color:#bfe9ee}
+.vt-mod > b{flex:none;width:30px;height:30px;border-radius:10px;background:var(--navy);color:var(--cyan);display:grid;place-items:center;font-size:13px}
+.vt-mod strong{display:block;color:var(--navy);font-size:15.5px;line-height:1.3}
+.vt-mod small{font-size:13.5px;color:var(--muted)}
+
+.vt-top{scroll-margin-top:calc(var(--top) + 24px)}
+.vt-quiz.checkpoint{margin-top:30px}
+.sm-ask{margin-top:18px}
+.sm-ask label{display:block;font-weight:700;color:var(--navy);margin-bottom:8px}
+.sm-ok{align-self:center;font-size:15px;font-weight:700;color:var(--good)}
+.vt-write{display:block;width:100%;font:inherit;font-size:16px;color:var(--navy);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;background:#fff;resize:vertical}
+.vt-result{margin-top:22px;border:1.5px solid #efc2ba;background:#fdf4f2;border-radius:18px;padding:20px 24px}
+.vt-result.ok{border-color:var(--good);background:#f1faf5}
+.vt-result b{display:block;font-size:19px;color:var(--navy)}
+.vt-result span{color:#44566c}
+
+@media (max-width:640px){
+  .vt-mods{grid-template-columns:1fr}
+  .sm-life{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sm-gloss div{grid-template-columns:1fr}
+  .sm-gloss dt{padding-bottom:0}
+}

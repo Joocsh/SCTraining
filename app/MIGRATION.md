@@ -23,7 +23,7 @@ and create accounts in **Settings**.
 
 | Piece | What it does |
 |---|---|
-| Supabase (Postgres + RLS, Auth, PostgREST, Realtime, Edge Functions) | Accounts, roles, progress, assignments, emails and grades, notifications. Schema: `supabase/migrations` (0001–0021). |
+| Supabase (Postgres + RLS, Auth, PostgREST, Realtime, Edge Functions) | Accounts, roles, progress, assignments, emails and grades, notifications. Schema: `supabase/migrations` (0001–0022). |
 | Edge Functions `create-user`, `manage-user` | Staff create, deactivate and reset accounts. |
 | Cron `sc-daily-reminders` (0013) | Daily reminder notifications. |
 | `assets/js/sc-db.js` → `app/src/lib/db.js` | Local copy in localStorage, pull after sign in, outbox push, notifications bell, `sc_at` session cookie. |

@@ -19,6 +19,7 @@ const Asana = lazy(() => import('./pages/user/courses/Asana.jsx'));
 const AiOps = lazy(() => import('./pages/user/courses/AiOps.jsx'));
 const Ops = lazy(() => import('./pages/user/courses/Ops.jsx'));
 const VirtualAssistant = lazy(() => import('./pages/user/courses/VirtualAssistant.jsx'));
+const VisualSocial = lazy(() => import('./pages/user/courses/VisualSocial.jsx'));
 const Marketing = lazy(() => import('./pages/user/courses/Marketing.jsx'));
 const AiLab = lazy(() => import('./pages/user/static/AiLab.jsx'));
 const StudyGuide = lazy(() => import('./pages/user/static/StudyGuide.jsx'));
@@ -52,6 +53,7 @@ export const COMPONENTS = {
   '/va/ai-real-estate-ops.html': AiOps,
   '/va/operations-manager.html': Ops,
   '/va/virtual-assistant.html': VirtualAssistant,
+  '/visual-social-media.html': VisualSocial,
   '/marketing-training.html': Marketing,
   '/ai-lab.html': AiLab,
   '/study-guide.html': StudyGuide,

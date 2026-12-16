@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════
    Practice database for local development (never deployed).
    A real Postgres (PGlite, in this Node process) with the real schema:
-   supabase/migrations 0001–0021 run as they are, after a small prelude
+   supabase/migrations 0001–0022 run as they are, after a small prelude
    that stands in for the parts Supabase itself provides (the auth schema,
    the API roles, pg_cron, the realtime publication). Then dev/fake/seed.sql
    adds practice people and their progress. Nothing here touches the real

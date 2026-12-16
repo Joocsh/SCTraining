@@ -27,7 +27,10 @@ export const COURSES = [
     image: 'assets/img/va/ai-ops/m2-foundations.jpg', lessons: 32, modules: 11, store: 'sc_va_training__', track: 'va' },
   { id: 'marketing', title: 'Marketing Training', href: 'marketing-training.html', kind: 'Marketing training', track: 'marketing',
     desc: 'The Sotheby’s brand, Design Vault, ListTrac and the marketing tools, lesson by lesson.',
-    image: 'assets/img/marketing/marketing-training-cover.jpg', lessons: 59, modules: 9, store: 'sc_marketing__' }
+    image: 'assets/img/marketing/marketing-training-cover.jpg', lessons: 59, modules: 9, store: 'sc_marketing__' },
+  { id: 'visual-social', title: 'Visual & Social Media Fundamentals', href: 'visual-social-media.html', kind: 'Marketing training', track: 'marketing',
+    desc: 'Clean, consistent, brand-compliant posts and emails from approved templates: platforms, color and type, copyright, Canva and quality control.',
+    image: 'assets/img/marketing-path.jpg', lessons: 29, modules: 12, store: 'sc_visual_social__' }
 ];
 
 /* Training areas. Each one has its own section on the Paths page. */
